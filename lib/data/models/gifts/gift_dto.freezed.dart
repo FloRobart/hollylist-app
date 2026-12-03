@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$GiftDto {
 
- int get id;@JsonKey(name: 'gift_name') String get name;@JsonKey(name: 'gift_description') String? get description;@JsonKey(name: 'gift_year') int? get year; double get price; String? get link;@JsonKey(name: 'people_id') int get peopleId;@JsonKey(name: 'user_id') int get userId;@JsonKey(name: 'created_at') String get createdAt;@JsonKey(name: 'updated_at') String get updatedAt;
+ int get id;@JsonKey(name: 'gift_name') String get name;@JsonKey(name: 'gift_description') String? get description;@JsonKey(name: 'gift_year') int? get year; double get price; String? get link;@JsonKey(name: 'is_purchased') bool get isPurchased;@JsonKey(name: 'purchase_date') String? get purchaseDate;@JsonKey(name: 'people_id') int get peopleId;@JsonKey(name: 'event_id') int? get eventId;@JsonKey(name: 'user_id') int get userId;@JsonKey(name: 'created_at') String get createdAt;@JsonKey(name: 'updated_at') String get updatedAt;
 /// Create a copy of GiftDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $GiftDtoCopyWith<GiftDto> get copyWith => _$GiftDtoCopyWithImpl<GiftDto>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as GiftDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GiftDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.year, _this.year) || other.year == _this.year)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.link, _this.link) || other.link == _this.link)&&(identical(other.peopleId, _this.peopleId) || other.peopleId == _this.peopleId)&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GiftDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.year, _this.year) || other.year == _this.year)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.link, _this.link) || other.link == _this.link)&&(identical(other.isPurchased, _this.isPurchased) || other.isPurchased == _this.isPurchased)&&(identical(other.purchaseDate, _this.purchaseDate) || other.purchaseDate == _this.purchaseDate)&&(identical(other.peopleId, _this.peopleId) || other.peopleId == _this.peopleId)&&(identical(other.eventId, _this.eventId) || other.eventId == _this.eventId)&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as GiftDto;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.description,_this.year,_this.price,_this.link,_this.peopleId,_this.userId,_this.createdAt,_this.updatedAt);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.description,_this.year,_this.price,_this.link,_this.isPurchased,_this.purchaseDate,_this.peopleId,_this.eventId,_this.userId,_this.createdAt,_this.updatedAt);
 }
 
 @override
 String toString() {
   final _this = this as GiftDto;
-  return 'GiftDto(id: ${_this.id}, name: ${_this.name}, description: ${_this.description}, year: ${_this.year}, price: ${_this.price}, link: ${_this.link}, peopleId: ${_this.peopleId}, userId: ${_this.userId}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
+  return 'GiftDto(id: ${_this.id}, name: ${_this.name}, description: ${_this.description}, year: ${_this.year}, price: ${_this.price}, link: ${_this.link}, isPurchased: ${_this.isPurchased}, purchaseDate: ${_this.purchaseDate}, peopleId: ${_this.peopleId}, eventId: ${_this.eventId}, userId: ${_this.userId}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $GiftDtoCopyWith<$Res>  {
   factory $GiftDtoCopyWith(GiftDto value, $Res Function(GiftDto) _then) = _$GiftDtoCopyWithImpl;
 @useResult
 $Res call({
- int id,@JsonKey(name: 'gift_name') String name,@JsonKey(name: 'gift_description') String? description,@JsonKey(name: 'gift_year') int? year, double price, String? link,@JsonKey(name: 'people_id') int peopleId,@JsonKey(name: 'user_id') int userId,@JsonKey(name: 'created_at') String createdAt,@JsonKey(name: 'updated_at') String updatedAt
+ int id,@JsonKey(name: 'gift_name') String name,@JsonKey(name: 'gift_description') String? description,@JsonKey(name: 'gift_year') int? year, double price, String? link,@JsonKey(name: 'is_purchased') bool isPurchased,@JsonKey(name: 'purchase_date') String? purchaseDate,@JsonKey(name: 'people_id') int peopleId,@JsonKey(name: 'event_id') int? eventId,@JsonKey(name: 'user_id') int userId,@JsonKey(name: 'created_at') String createdAt,@JsonKey(name: 'updated_at') String updatedAt
 });
 
 
@@ -71,7 +71,7 @@ class _$GiftDtoCopyWithImpl<$Res>
 
 /// Create a copy of GiftDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? year = freezed,Object? price = null,Object? link = freezed,Object? peopleId = null,Object? userId = null,Object? createdAt = null,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? year = freezed,Object? price = null,Object? link = freezed,Object? isPurchased = null,Object? purchaseDate = freezed,Object? peopleId = null,Object? eventId = freezed,Object? userId = null,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(GiftDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -79,8 +79,11 @@ as String,description: freezed == description ? _self.description : description 
 as String?,year: freezed == year ? _self.year : year // ignore: cast_nullable_to_non_nullable
 as int?,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as double,link: freezed == link ? _self.link : link // ignore: cast_nullable_to_non_nullable
+as String?,isPurchased: null == isPurchased ? _self.isPurchased : isPurchased // ignore: cast_nullable_to_non_nullable
+as bool,purchaseDate: freezed == purchaseDate ? _self.purchaseDate : purchaseDate // ignore: cast_nullable_to_non_nullable
 as String?,peopleId: null == peopleId ? _self.peopleId : peopleId // ignore: cast_nullable_to_non_nullable
-as int,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
+as int,eventId: freezed == eventId ? _self.eventId : eventId // ignore: cast_nullable_to_non_nullable
+as int?,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as String,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as String,
@@ -168,10 +171,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id, @JsonKey(name: 'gift_name')  String name, @JsonKey(name: 'gift_description')  String? description, @JsonKey(name: 'gift_year')  int? year,  double price,  String? link, @JsonKey(name: 'people_id')  int peopleId, @JsonKey(name: 'user_id')  int userId, @JsonKey(name: 'created_at')  String createdAt, @JsonKey(name: 'updated_at')  String updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id, @JsonKey(name: 'gift_name')  String name, @JsonKey(name: 'gift_description')  String? description, @JsonKey(name: 'gift_year')  int? year,  double price,  String? link, @JsonKey(name: 'is_purchased')  bool isPurchased, @JsonKey(name: 'purchase_date')  String? purchaseDate, @JsonKey(name: 'people_id')  int peopleId, @JsonKey(name: 'event_id')  int? eventId, @JsonKey(name: 'user_id')  int userId, @JsonKey(name: 'created_at')  String createdAt, @JsonKey(name: 'updated_at')  String updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GiftDto() when $default != null:
-return $default(_that.id,_that.name,_that.description,_that.year,_that.price,_that.link,_that.peopleId,_that.userId,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.name,_that.description,_that.year,_that.price,_that.link,_that.isPurchased,_that.purchaseDate,_that.peopleId,_that.eventId,_that.userId,_that.createdAt,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -189,10 +192,10 @@ return $default(_that.id,_that.name,_that.description,_that.year,_that.price,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id, @JsonKey(name: 'gift_name')  String name, @JsonKey(name: 'gift_description')  String? description, @JsonKey(name: 'gift_year')  int? year,  double price,  String? link, @JsonKey(name: 'people_id')  int peopleId, @JsonKey(name: 'user_id')  int userId, @JsonKey(name: 'created_at')  String createdAt, @JsonKey(name: 'updated_at')  String updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id, @JsonKey(name: 'gift_name')  String name, @JsonKey(name: 'gift_description')  String? description, @JsonKey(name: 'gift_year')  int? year,  double price,  String? link, @JsonKey(name: 'is_purchased')  bool isPurchased, @JsonKey(name: 'purchase_date')  String? purchaseDate, @JsonKey(name: 'people_id')  int peopleId, @JsonKey(name: 'event_id')  int? eventId, @JsonKey(name: 'user_id')  int userId, @JsonKey(name: 'created_at')  String createdAt, @JsonKey(name: 'updated_at')  String updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _GiftDto():
-return $default(_that.id,_that.name,_that.description,_that.year,_that.price,_that.link,_that.peopleId,_that.userId,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.name,_that.description,_that.year,_that.price,_that.link,_that.isPurchased,_that.purchaseDate,_that.peopleId,_that.eventId,_that.userId,_that.createdAt,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -209,10 +212,10 @@ return $default(_that.id,_that.name,_that.description,_that.year,_that.price,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id, @JsonKey(name: 'gift_name')  String name, @JsonKey(name: 'gift_description')  String? description, @JsonKey(name: 'gift_year')  int? year,  double price,  String? link, @JsonKey(name: 'people_id')  int peopleId, @JsonKey(name: 'user_id')  int userId, @JsonKey(name: 'created_at')  String createdAt, @JsonKey(name: 'updated_at')  String updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id, @JsonKey(name: 'gift_name')  String name, @JsonKey(name: 'gift_description')  String? description, @JsonKey(name: 'gift_year')  int? year,  double price,  String? link, @JsonKey(name: 'is_purchased')  bool isPurchased, @JsonKey(name: 'purchase_date')  String? purchaseDate, @JsonKey(name: 'people_id')  int peopleId, @JsonKey(name: 'event_id')  int? eventId, @JsonKey(name: 'user_id')  int userId, @JsonKey(name: 'created_at')  String createdAt, @JsonKey(name: 'updated_at')  String updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _GiftDto() when $default != null:
-return $default(_that.id,_that.name,_that.description,_that.year,_that.price,_that.link,_that.peopleId,_that.userId,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.name,_that.description,_that.year,_that.price,_that.link,_that.isPurchased,_that.purchaseDate,_that.peopleId,_that.eventId,_that.userId,_that.createdAt,_that.updatedAt);case _:
   return null;
 
 }
@@ -224,7 +227,7 @@ return $default(_that.id,_that.name,_that.description,_that.year,_that.price,_th
 @JsonSerializable()
 
 class _GiftDto implements GiftDto {
-  const _GiftDto({required this.id, @JsonKey(name: 'gift_name') required this.name, @JsonKey(name: 'gift_description') required this.description, @JsonKey(name: 'gift_year') required this.year, required this.price, required this.link, @JsonKey(name: 'people_id') required this.peopleId, @JsonKey(name: 'user_id') required this.userId, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt});
+  const _GiftDto({required this.id, @JsonKey(name: 'gift_name') required this.name, @JsonKey(name: 'gift_description') required this.description, @JsonKey(name: 'gift_year') required this.year, required this.price, required this.link, @JsonKey(name: 'is_purchased') required this.isPurchased, @JsonKey(name: 'purchase_date') required this.purchaseDate, @JsonKey(name: 'people_id') required this.peopleId, @JsonKey(name: 'event_id') required this.eventId, @JsonKey(name: 'user_id') required this.userId, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt});
   factory _GiftDto.fromJson(Map<String, dynamic> json) => _$GiftDtoFromJson(json);
 
 @override final  int id;
@@ -233,7 +236,10 @@ class _GiftDto implements GiftDto {
 @override@JsonKey(name: 'gift_year') final  int? year;
 @override final  double price;
 @override final  String? link;
+@override@JsonKey(name: 'is_purchased') final  bool isPurchased;
+@override@JsonKey(name: 'purchase_date') final  String? purchaseDate;
 @override@JsonKey(name: 'people_id') final  int peopleId;
+@override@JsonKey(name: 'event_id') final  int? eventId;
 @override@JsonKey(name: 'user_id') final  int userId;
 @override@JsonKey(name: 'created_at') final  String createdAt;
 @override@JsonKey(name: 'updated_at') final  String updatedAt;
@@ -251,18 +257,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GiftDto&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.year, year) || other.year == year)&&(identical(other.price, price) || other.price == price)&&(identical(other.link, link) || other.link == link)&&(identical(other.peopleId, peopleId) || other.peopleId == peopleId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GiftDto&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.year, year) || other.year == year)&&(identical(other.price, price) || other.price == price)&&(identical(other.link, link) || other.link == link)&&(identical(other.isPurchased, isPurchased) || other.isPurchased == isPurchased)&&(identical(other.purchaseDate, purchaseDate) || other.purchaseDate == purchaseDate)&&(identical(other.peopleId, peopleId) || other.peopleId == peopleId)&&(identical(other.eventId, eventId) || other.eventId == eventId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,description,year,price,link,peopleId,userId,createdAt,updatedAt);
+    return Object.hash(runtimeType,id,name,description,year,price,link,isPurchased,purchaseDate,peopleId,eventId,userId,createdAt,updatedAt);
 }
 
 @override
 String toString() {
-    return 'GiftDto(id: $id, name: $name, description: $description, year: $year, price: $price, link: $link, peopleId: $peopleId, userId: $userId, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'GiftDto(id: $id, name: $name, description: $description, year: $year, price: $price, link: $link, isPurchased: $isPurchased, purchaseDate: $purchaseDate, peopleId: $peopleId, eventId: $eventId, userId: $userId, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
@@ -273,7 +279,7 @@ abstract mixin class _$GiftDtoCopyWith<$Res> implements $GiftDtoCopyWith<$Res> {
   factory _$GiftDtoCopyWith(_GiftDto value, $Res Function(_GiftDto) _then) = __$GiftDtoCopyWithImpl;
 @override @useResult
 $Res call({
- int id,@JsonKey(name: 'gift_name') String name,@JsonKey(name: 'gift_description') String? description,@JsonKey(name: 'gift_year') int? year, double price, String? link,@JsonKey(name: 'people_id') int peopleId,@JsonKey(name: 'user_id') int userId,@JsonKey(name: 'created_at') String createdAt,@JsonKey(name: 'updated_at') String updatedAt
+ int id,@JsonKey(name: 'gift_name') String name,@JsonKey(name: 'gift_description') String? description,@JsonKey(name: 'gift_year') int? year, double price, String? link,@JsonKey(name: 'is_purchased') bool isPurchased,@JsonKey(name: 'purchase_date') String? purchaseDate,@JsonKey(name: 'people_id') int peopleId,@JsonKey(name: 'event_id') int? eventId,@JsonKey(name: 'user_id') int userId,@JsonKey(name: 'created_at') String createdAt,@JsonKey(name: 'updated_at') String updatedAt
 });
 
 
@@ -290,7 +296,7 @@ class __$GiftDtoCopyWithImpl<$Res>
 
 /// Create a copy of GiftDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? year = freezed,Object? price = null,Object? link = freezed,Object? peopleId = null,Object? userId = null,Object? createdAt = null,Object? updatedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? year = freezed,Object? price = null,Object? link = freezed,Object? isPurchased = null,Object? purchaseDate = freezed,Object? peopleId = null,Object? eventId = freezed,Object? userId = null,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(_GiftDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -298,8 +304,11 @@ as String,description: freezed == description ? _self.description : description 
 as String?,year: freezed == year ? _self.year : year // ignore: cast_nullable_to_non_nullable
 as int?,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as double,link: freezed == link ? _self.link : link // ignore: cast_nullable_to_non_nullable
+as String?,isPurchased: null == isPurchased ? _self.isPurchased : isPurchased // ignore: cast_nullable_to_non_nullable
+as bool,purchaseDate: freezed == purchaseDate ? _self.purchaseDate : purchaseDate // ignore: cast_nullable_to_non_nullable
 as String?,peopleId: null == peopleId ? _self.peopleId : peopleId // ignore: cast_nullable_to_non_nullable
-as int,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
+as int,eventId: freezed == eventId ? _self.eventId : eventId // ignore: cast_nullable_to_non_nullable
+as int?,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as String,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as String,

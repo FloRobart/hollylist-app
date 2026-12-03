@@ -31,7 +31,7 @@ class AuthRepositoryImpl implements AuthRepository {
     final String token = await local.getLoginToken() ?? '';
 
     final String jwt = await remote.confirmLoginCode(email, token, secret);
-    await globalAuthNotifier.setAuthenticated(jwt);
+    await globalAuthNotifier.login(jwt);
 
     /* Useless once the user is logged in. It is kept after a wrong code, so that the user can try again */
     await local.deleteLoginToken();

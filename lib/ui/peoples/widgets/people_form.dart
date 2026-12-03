@@ -1,17 +1,24 @@
 import 'package:hollylist_app/config/constantes.dart';
+import 'package:hollylist_app/domain/models/events/event_type.dart';
 import 'package:hollylist_app/domain/models/peoples/people.dart';
 import 'package:hollylist_app/domain/models/peoples/upsert/people_upsert.dart';
 import 'package:hollylist_app/ui/core/ui/forms/form_validators.dart';
 import 'package:hollylist_app/ui/core/ui/forms/submit_button.dart';
+import 'package:hollylist_app/ui/core/ui/forms/tags_field.dart';
 import 'package:hollylist_app/ui/core/ui/widgets/form_sheet.dart';
-import 'package:hollylist_app/ui/peoples/widgets/date_of_birth_field.dart';
+import 'package:hollylist_app/ui/core/view_models/user_data.dart';
+import 'package:hollylist_app/ui/peoples/widgets/birth_date_field.dart';
+import 'package:hollylist_app/ui/peoples/widgets/people_events_field.dart';
 import 'package:flutter/material.dart';
 
-/// Formulaire d'ajout ou de modification d'un proche. Renvoie un [PeopleUpsert] à sa validation.
+/// Form of a person, to create it or to change it. Gives back a [PeopleUpsert] once it is valid.
+/// Only the first name is required.
 class PeopleForm extends StatefulWidget {
-  const PeopleForm({super.key, this.initialPeople});
+  const PeopleForm({super.key, required this.userData, this.initialPeople});
 
-  /// Le proche à modifier, ou null pour en ajouter un.
+  final UserData userData;
+
+  /// The person to change, or null to create one.
   final People? initialPeople;
 
   @override
@@ -19,40 +26,77 @@ class PeopleForm extends StatefulWidget {
 }
 
 class _PeopleFormState extends State<PeopleForm> {
+  /* A new person is usually given a gift for its birthday and for Christmas */
+  static const Set<EventType> _defaultEventTypes = {
+    EventType.birthday,
+    EventType.christmas,
+  };
+
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _firstNameController;
   late final TextEditingController _lastNameController;
-  DateTime? _dateOfBirth;
+  late final TextEditingController _descriptionController;
+  late BirthDate _birthDate;
+  late List<String> _interests;
+  late List<String> _dislikes;
+  late Set<int> _eventIds;
 
   bool get _isCreation => widget.initialPeople == null;
 
   @override
   void initState() {
     super.initState();
-    _firstNameController = TextEditingController(
-      text: widget.initialPeople?.firstName ?? '',
+    final people = widget.initialPeople;
+
+    _firstNameController = TextEditingController(text: people?.firstName ?? '');
+    _lastNameController = TextEditingController(text: people?.lastName ?? '');
+    _descriptionController = TextEditingController(
+      text: people?.description ?? '',
     );
-    _lastNameController = TextEditingController(
-      text: widget.initialPeople?.lastName ?? '',
+    _birthDate = BirthDate.fromDate(
+      people?.dateOfBirth,
+      isYearKnown: people?.isBirthYearKnown ?? false,
     );
-    _dateOfBirth = widget.initialPeople?.dateOfBirth;
+    _interests = people?.interests ?? const [];
+    _dislikes = people?.dislikes ?? const [];
+    _eventIds = _findInitialEventIds(people);
   }
 
   @override
   void dispose() {
     _firstNameController.dispose();
     _lastNameController.dispose();
+    _descriptionController.dispose();
     super.dispose();
   }
 
-  void _submit() {
-    if (!_formKey.currentState!.validate()) return;
+  Set<int> _findInitialEventIds(People? people) {
+    return widget.userData.events
+        .where(
+          (event) => people == null
+              ? _defaultEventTypes.contains(event.type)
+              : event.concerns(people.id),
+        )
+        .map((event) => event.id)
+        .toSet();
+  }
+
+  Future<void> _submit() async {
+    /* A taste typed but not added yet is added when its field loses the focus */
+    FocusManager.instance.primaryFocus?.unfocus();
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || !_formKey.currentState!.validate()) return;
 
     Navigator.of(context).pop(
       PeopleUpsert(
         firstName: _firstNameController.text.trim(),
         lastName: emptyToNull(_lastNameController.text),
-        dateOfBirth: _dateOfBirth,
+        dateOfBirth: _birthDate.toDate(),
+        isBirthYearKnown: _birthDate.isYearKnown,
+        description: emptyToNull(_descriptionController.text),
+        interests: _interests,
+        dislikes: _dislikes,
+        eventIds: _eventIds.toList(),
       ),
     );
   }
@@ -62,56 +106,98 @@ class _PeopleFormState extends State<PeopleForm> {
     return Form(
       key: _formKey,
       child: FormSheetBody(
-        title: _isCreation ? 'Ajouter un proche' : 'Modifier le proche',
+        title: _isCreation
+            ? 'Ajouter un proche'
+            : 'Modifier ${widget.initialPeople!.firstName}',
+        submitButton: SubmitButton(onPressed: _submit, label: 'Enregistrer'),
         children: [
-          TextFormField(
-            controller: _firstNameController,
-            autofocus: _isCreation,
-            textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.next,
-            maxLength: Constantes.maxNameLength,
-            validator: (value) => validateRequiredText(
-              value,
-              maxLength: Constantes.maxNameLength,
-            ),
-            decoration: const InputDecoration(
-              labelText: 'Prénom',
-              prefixIcon: Icon(Icons.person_outline),
-              counterText: '',
-            ),
+          ..._buildNameFields(),
+
+          const SizedBox(height: 16),
+          BirthDateField(
+            birthDate: _birthDate,
+            onChanged: (birthDate) => setState(() => _birthDate = birthDate),
           ),
 
           const SizedBox(height: 16),
+          PeopleEventsField(
+            events: widget.userData.events,
+            selectedIds: _eventIds,
+            onChanged: (eventIds) => setState(() => _eventIds = eventIds),
+          ),
 
+          const SizedBox(height: 16),
+          TagsField(
+            label: 'Aime, centres d\'intérêt',
+            hint: 'Ex : cuisine, randonnée',
+            icon: Icons.favorite_outline,
+            tags: _interests,
+            onChanged: (interests) => setState(() => _interests = interests),
+          ),
+
+          const SizedBox(height: 16),
+          TagsField(
+            label: 'N\'aime pas',
+            hint: 'Ex : chocolat noir',
+            icon: Icons.block,
+            tags: _dislikes,
+            onChanged: (dislikes) => setState(() => _dislikes = dislikes),
+          ),
+
+          const SizedBox(height: 16),
           TextFormField(
-            controller: _lastNameController,
-            textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.done,
-            maxLength: Constantes.maxNameLength,
+            controller: _descriptionController,
+            textCapitalization: TextCapitalization.sentences,
+            minLines: 3,
+            maxLines: 8,
+            maxLength: Constantes.maxPeopleDescriptionLength,
             validator: (value) => validateOptionalText(
               value,
-              maxLength: Constantes.maxNameLength,
+              maxLength: Constantes.maxPeopleDescriptionLength,
             ),
             decoration: const InputDecoration(
-              labelText: 'Nom (facultatif)',
-              prefixIcon: Icon(Icons.badge_outlined),
+              labelText: 'Description (facultatif)',
+              hintText: 'Ex : taille M, pointure 39, adore les surprises',
+              prefixIcon: Icon(Icons.notes),
               counterText: '',
             ),
           ),
-
-          const SizedBox(height: 16),
-
-          DateOfBirthField(
-            dateOfBirth: _dateOfBirth,
-            onChanged: (dateOfBirth) =>
-                setState(() => _dateOfBirth = dateOfBirth),
-          ),
-
-          const SizedBox(height: 24),
-
-          SubmitButton(onPressed: _submit, label: 'Enregistrer'),
         ],
       ),
     );
+  }
+
+  List<Widget> _buildNameFields() {
+    return [
+      TextFormField(
+        controller: _firstNameController,
+        autofocus: _isCreation,
+        textCapitalization: TextCapitalization.words,
+        textInputAction: TextInputAction.next,
+        maxLength: Constantes.maxNameLength,
+        validator: (value) =>
+            validateRequiredText(value, maxLength: Constantes.maxNameLength),
+        decoration: const InputDecoration(
+          labelText: 'Prénom ou surnom',
+          prefixIcon: Icon(Icons.person_outline),
+          counterText: '',
+        ),
+      ),
+
+      const SizedBox(height: 16),
+      TextFormField(
+        controller: _lastNameController,
+        textCapitalization: TextCapitalization.words,
+        textInputAction: TextInputAction.next,
+        maxLength: Constantes.maxNameLength,
+        validator: (value) =>
+            validateOptionalText(value, maxLength: Constantes.maxNameLength),
+        decoration: const InputDecoration(
+          labelText: 'Nom (facultatif)',
+          prefixIcon: Icon(Icons.badge_outlined),
+          counterText: '',
+        ),
+      ),
+    ];
   }
 }

@@ -4,12 +4,15 @@ import 'package:hollylist_app/utils/iso_date.dart';
 
 extension PeopleUpsertMapper on PeopleUpsert {
   PeopleUpsertDto toDto() {
-    final birthDate = dateOfBirth;
-
     return PeopleUpsertDto(
       firstName: firstName,
       lastName: lastName,
-      dateOfBirth: birthDate == null ? null : formatIsoDate(birthDate),
+      dateOfBirth: formatNullableIsoDate(dateOfBirth),
+      isBirthYearKnown: isBirthYearKnown,
+      description: description,
+      interests: interests,
+      dislikes: dislikes,
+      eventIds: eventIds,
     );
   }
 }

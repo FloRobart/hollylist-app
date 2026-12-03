@@ -1,8 +1,9 @@
+import 'package:hollylist_app/domain/use_cases/app_lock/app_lock_usecase.dart';
 import 'package:hollylist_app/ui/core/ui/utils/error_message.dart';
 import 'package:hollylist_app/ui/core/ui/utils/show_message.dart';
 import 'package:hollylist_app/ui/core/ui/widgets/confirm_dialog.dart';
 import 'package:hollylist_app/ui/profile/view_models/profile_screen_viewmodel.dart';
-import 'package:hollylist_app/ui/profile/widgets/change_app_lock_code_dialog.dart';
+import 'package:hollylist_app/ui/profile/widgets/change_code_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -33,21 +34,16 @@ class ProfileAction {
     ref.invalidate(profileCurrentUserProvider);
   }
 
-  /// Demande un nouveau code de verrouillage, puis l'enregistre.
+  /// Asks for the current code, then for the new one.
   Future<void> changeAppLockCode() async {
-    final viewModel = _viewModel;
-    final newCode = await showChangeAppLockCodeDialog(context);
-    if (newCode == null) return;
+    final isChanged = await showChangeCodeSheet(context);
+    if (!isChanged || !context.mounted) return;
 
-    await viewModel.changeAppLockCode(newCode);
-    if (!context.mounted) return;
-    showMessage(context, 'Code de l\'application modifié.');
+    showMessage(context, 'Code modifié, sur tous vos appareils.');
   }
 
-  /// Verrouille l'application : le routeur affiche l'écran de verrouillage.
-  void lockApp() {
-    _viewModel.lockApp();
-  }
+  /// Locks the application: the screen of the code covers it.
+  void lockApp() => ref.read(appLockUseCaseProvider).lock();
 
   /// Déconnecte l'utilisateur de cet appareil : le routeur affiche l'écran de connexion.
   Future<void> logout() {

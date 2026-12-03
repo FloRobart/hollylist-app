@@ -1,101 +1,157 @@
-import 'package:hollylist_app/config/shared_preferences_keys.dart';
+import 'package:hollylist_app/data/repositories/app_lock/app_lock_repository.dart';
 import 'package:hollylist_app/data/services/app_lock/app_lock_manager.dart';
+import 'package:hollylist_app/data/services/auth/auth_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-/// Creates a container, then waits for the lock to be read from the storage.
-Future<ProviderContainer> createSettledContainer() async {
-  final container = ProviderContainer();
+import '../../../fakes/fake_app_lock_repository.dart';
+import '../../../fakes/fake_auth_manager.dart';
+
+/// Creates a container with a code on the server, or none, and a session.
+ProviderContainer createContainer(
+  FakeAppLockRepository repository, {
+  AuthStatus authStatus = AuthStatus.authenticated,
+}) {
+  final container = ProviderContainer(
+    retry: (_, _) => null,
+    overrides: [
+      appLockRepositoryProvider.overrideWithValue(repository),
+      authNotifierProvider.overrideWith(() => FakeAuthManager(authStatus)),
+    ],
+  );
   addTearDown(container.dispose);
-
-  container.read(appLockManagerProvider);
-  for (var attempt = 0; attempt < 50; attempt++) {
-    if (container.read(appLockManagerProvider) != AppLockStatus.unknown) break;
-    await Future<void>.delayed(Duration.zero);
-  }
+  container.listen(appLockManagerProvider, (_, _) {});
 
   return container;
 }
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
-
   group('AppLockManager', () {
-    test('Asks for a new code when none is stored', () async {
-      final container = await createSettledContainer();
+    test('Asks for a code the first time, when none is set', () async {
+      final container = createContainer(FakeAppLockRepository());
 
-      expect(container.read(appLockManagerProvider), AppLockStatus.needsSetup);
+      expect(
+        await container.read(appLockManagerProvider.future),
+        AppLockStatus.needsSetup,
+      );
     });
 
-    test(
-      'Stores only the hash of the code, then opens the application',
-      () async {
-        final container = await createSettledContainer();
+    test('Saves the chosen code, then opens the application', () async {
+      final repository = FakeAppLockRepository();
+      final container = createContainer(repository);
+      await container.read(appLockManagerProvider.future);
 
-        await container.read(appLockManagerProvider.notifier).setCode('1234');
+      await container.read(appLockManagerProvider.notifier).setCode('4821');
 
-        final preferences = await SharedPreferences.getInstance();
-        expect(
-          preferences.getString(SharedPreferencesKeys.appLockCodeHash),
-          isNot(contains('1234')),
-        );
-        expect(container.read(appLockManagerProvider), AppLockStatus.unlocked);
-      },
-    );
+      expect(repository.code, '4821');
+      expect(
+        container.read(appLockManagerProvider).value,
+        AppLockStatus.unlocked,
+      );
+    });
 
-    test(
-      'Starts locked when a code exists, and only opens with this code',
-      () async {
-        final firstContainer = await createSettledContainer();
-        await firstContainer
-            .read(appLockManagerProvider.notifier)
-            .setCode('1234');
+    test('Starts locked when a code is set, on any device', () async {
+      final container = createContainer(FakeAppLockRepository(code: '4821'));
 
-        final container = await createSettledContainer();
-        final appLockManager = container.read(appLockManagerProvider.notifier);
-        expect(container.read(appLockManagerProvider), AppLockStatus.locked);
+      expect(
+        await container.read(appLockManagerProvider.future),
+        AppLockStatus.locked,
+      );
+    });
 
-        expect(await appLockManager.unlock('0000'), isFalse);
-        expect(container.read(appLockManagerProvider), AppLockStatus.locked);
+    test('Only opens with the right code', () async {
+      final container = createContainer(FakeAppLockRepository(code: '4821'));
+      await container.read(appLockManagerProvider.future);
+      final appLockManager = container.read(appLockManagerProvider.notifier);
 
-        expect(await appLockManager.unlock('1234'), isTrue);
-        expect(container.read(appLockManagerProvider), AppLockStatus.unlocked);
-      },
-    );
+      expect((await appLockManager.unlock('0000')).isValid, isFalse);
+      expect(
+        container.read(appLockManagerProvider).value,
+        AppLockStatus.locked,
+      );
+
+      expect((await appLockManager.unlock('4821')).isValid, isTrue);
+      expect(
+        container.read(appLockManagerProvider).value,
+        AppLockStatus.unlocked,
+      );
+    });
 
     test('Locks again on demand', () async {
-      final container = await createSettledContainer();
+      final container = createContainer(FakeAppLockRepository(code: '4821'));
+      await container.read(appLockManagerProvider.future);
       final appLockManager = container.read(appLockManagerProvider.notifier);
-      await appLockManager.setCode('1234');
+      await appLockManager.unlock('4821');
 
       appLockManager.lock();
 
-      expect(container.read(appLockManagerProvider), AppLockStatus.locked);
+      expect(
+        container.read(appLockManagerProvider).value,
+        AppLockStatus.locked,
+      );
     });
 
-    test('Is opened by a login only if a code exists', () async {
-      final container = await createSettledContainer();
-      final appLockManager = container.read(appLockManagerProvider.notifier);
+    test('Never opens when the server cannot be reached', () async {
+      final repository = FakeAppLockRepository(code: '4821')
+        ..failure = Exception('No network');
+      final container = createContainer(repository);
 
-      appLockManager.unlockAfterLogin();
-      expect(container.read(appLockManagerProvider), AppLockStatus.needsSetup);
-
-      await appLockManager.setCode('1234');
-      appLockManager.lock();
-      appLockManager.unlockAfterLogin();
-      expect(container.read(appLockManagerProvider), AppLockStatus.unlocked);
+      await expectLater(
+        container.read(appLockManagerProvider.future),
+        throwsException,
+      );
+      expect(container.read(appLockManagerProvider).value, isNull);
     });
 
-    test('Forgets the code on reset', () async {
-      final container = await createSettledContainer();
-      final appLockManager = container.read(appLockManagerProvider.notifier);
-      await appLockManager.setCode('1234');
+    test('Opens without code after a login: the code received by email proves more', () async {
+      final container = createContainer(
+        FakeAppLockRepository(code: '4821'),
+        authStatus: AuthStatus.unauthenticated,
+      );
+      await container.read(appLockManagerProvider.future);
 
-      await appLockManager.reset();
+      await container.read(authNotifierProvider.notifier).login('jwt');
 
-      expect(container.read(appLockManagerProvider), AppLockStatus.needsSetup);
-      expect(await appLockManager.unlock('1234'), isFalse);
+      expect(
+        await container.read(appLockManagerProvider.future),
+        AppLockStatus.unlocked,
+      );
+    });
+
+    test(
+      'Deletes a forgotten code at the next login, then asks for a new one',
+      () async {
+        final repository = FakeAppLockRepository(code: '4821');
+        final container = createContainer(repository);
+        await container.read(appLockManagerProvider.future);
+        final authManager = container.read(authNotifierProvider.notifier);
+
+        await container
+            .read(appLockManagerProvider.notifier)
+            .rememberForgottenCode();
+        await authManager.logout();
+        expect(repository.code, '4821');
+
+        await authManager.login('jwt');
+
+        expect(
+          await container.read(appLockManagerProvider.future),
+          AppLockStatus.needsSetup,
+        );
+        expect(repository.code, isNull);
+      },
+    );
+
+    test('Never deletes a forgotten code without a new login', () async {
+      final repository = FakeAppLockRepository(code: '4821')
+        ..isCodeForgotten = true;
+      final container = createContainer(repository);
+
+      expect(
+        await container.read(appLockManagerProvider.future),
+        AppLockStatus.locked,
+      );
+      expect(repository.code, '4821');
     });
   });
 }

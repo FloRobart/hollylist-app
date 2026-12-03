@@ -8,6 +8,7 @@ import 'package:hollylist_app/ui/profile/widgets/logout_section.dart';
 import 'package:hollylist_app/ui/profile/widgets/overview_section.dart';
 import 'package:hollylist_app/ui/profile/widgets/status_section.dart';
 import 'package:hollylist_app/ui/profile/widgets/theme_section.dart';
+import 'package:hollylist_app/ui/reminders/widgets/reminders_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -33,6 +34,7 @@ class ProfileScreen extends ConsumerWidget {
     final currentUserAsync = ref.watch(profileCurrentUserProvider);
 
     return BaseApp(
+      title: 'Mon profil',
       onRefresh: () => _refreshProfile(ref),
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,
@@ -58,6 +60,11 @@ class ProfileScreen extends ConsumerWidget {
                   textAlign: TextAlign.center,
                 ),
               ),
+
+              const SizedBox(height: 12),
+
+              /* Reminders of the events */
+              const RemindersSection(),
 
               const SizedBox(height: 12),
 

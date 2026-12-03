@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'gift_upsert.freezed.dart';
 
-/// Les informations d'un cadeau saisies dans le formulaire, pour le créer ou le modifier.
+/// What the user enters in the form of a gift, to create it or to change it.
 @freezed
 abstract class GiftUpsert with _$GiftUpsert {
   const factory GiftUpsert({
@@ -12,10 +12,28 @@ abstract class GiftUpsert with _$GiftUpsert {
     required int? year,
     required double price,
     required String? link,
+    required bool isPurchased,
+    required DateTime? purchaseDate,
     required int peopleId,
+    required int? eventId,
   }) = _GiftUpsert;
 
-  /// Les informations d'un cadeau existant, pour le recréer à l'identique (annulation d'une suppression).
+  /// An idea: a name is enough.
+  factory GiftUpsert.idea({required String name, required int peopleId}) {
+    return GiftUpsert(
+      name: name,
+      description: null,
+      year: null,
+      price: 0,
+      link: null,
+      isPurchased: false,
+      purchaseDate: null,
+      peopleId: peopleId,
+      eventId: null,
+    );
+  }
+
+  /// The content of an existing gift, to change a part of it, or to create it again after a deletion.
   factory GiftUpsert.fromGift(Gift gift) {
     return GiftUpsert(
       name: gift.name,
@@ -23,7 +41,10 @@ abstract class GiftUpsert with _$GiftUpsert {
       year: gift.year,
       price: gift.price,
       link: gift.link,
+      isPurchased: gift.isPurchased,
+      purchaseDate: gift.purchaseDate,
       peopleId: gift.peopleId,
+      eventId: gift.eventId,
     );
   }
 }

@@ -1,13 +1,13 @@
 import 'package:hollylist_app/data/repositories/users/user_repository.dart';
-import 'package:hollylist_app/data/services/app_lock/app_lock_manager.dart';
 import 'package:hollylist_app/domain/models/users/user.dart';
+import 'package:hollylist_app/domain/use_cases/reminders/reminder_usecase.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// UseCase provider pour l'écran de profil.
 final profileScreenUseCaseProvider = Provider<ProfileScreenUsecase>((ref) {
   return ProfileScreenUsecase(
     userRepository: ref.read(userRepositoryProvider),
-    appLockManager: ref.read(appLockManagerProvider.notifier),
+    reminderUseCase: ref.read(reminderUseCaseProvider),
   );
 });
 
@@ -15,11 +15,11 @@ final profileScreenUseCaseProvider = Provider<ProfileScreenUsecase>((ref) {
 class ProfileScreenUsecase {
   ProfileScreenUsecase({
     required this.userRepository,
-    required this.appLockManager,
+    required this.reminderUseCase,
   });
 
   final UserRepository userRepository;
-  final AppLockManager appLockManager;
+  final ReminderUseCase reminderUseCase;
 
   /// Récupère l'utilisateur actuel.
   Future<User> getCurrentUser() {
@@ -31,26 +31,15 @@ class ProfileScreenUsecase {
     return userRepository.updatePseudo(newPseudo);
   }
 
-  /// Change le code de verrouillage de l'application.
-  Future<void> changeAppLockCode(String newCode) {
-    return appLockManager.setCode(newCode);
-  }
-
-  /// Verrouille l'application.
-  void lockApp() {
-    appLockManager.lock();
-  }
-
-  /// Déconnecte l'utilisateur de cet appareil. Le code de verrouillage appartient à la session :
-  /// il est supprimé avec elle, et le prochain utilisateur de l'appareil définira le sien.
+  /// Logs the user out of this device. Its code stays on the server, for its other devices.
   Future<void> logout() async {
+    await reminderUseCase.disableBeforeLogout();
     await userRepository.logout();
-    await appLockManager.reset();
   }
 
-  /// Déconnecte l'utilisateur de tous les appareils.
+  /// Logs the user out of every device.
   Future<void> logoutAll() async {
+    await reminderUseCase.disableBeforeLogout();
     await userRepository.logoutAll();
-    await appLockManager.reset();
   }
 }

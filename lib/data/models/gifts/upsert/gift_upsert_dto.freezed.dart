@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$GiftUpsertDto {
 
-@JsonKey(name: 'gift_name') String get name;@JsonKey(name: 'gift_description') String? get description;@JsonKey(name: 'gift_year') int? get year; double get price; String? get link;@JsonKey(name: 'people_id') int get peopleId;
+@JsonKey(name: 'gift_name') String get name;@JsonKey(name: 'gift_description') String? get description;@JsonKey(name: 'gift_year') int? get year; double get price; String? get link;@JsonKey(name: 'is_purchased') bool get isPurchased;@JsonKey(name: 'purchase_date') String? get purchaseDate;@JsonKey(name: 'people_id') int get peopleId;@JsonKey(name: 'event_id') int? get eventId;
 /// Create a copy of GiftUpsertDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $GiftUpsertDtoCopyWith<GiftUpsertDto> get copyWith => _$GiftUpsertDtoCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as GiftUpsertDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GiftUpsertDto&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.year, _this.year) || other.year == _this.year)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.link, _this.link) || other.link == _this.link)&&(identical(other.peopleId, _this.peopleId) || other.peopleId == _this.peopleId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GiftUpsertDto&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.year, _this.year) || other.year == _this.year)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.link, _this.link) || other.link == _this.link)&&(identical(other.isPurchased, _this.isPurchased) || other.isPurchased == _this.isPurchased)&&(identical(other.purchaseDate, _this.purchaseDate) || other.purchaseDate == _this.purchaseDate)&&(identical(other.peopleId, _this.peopleId) || other.peopleId == _this.peopleId)&&(identical(other.eventId, _this.eventId) || other.eventId == _this.eventId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as GiftUpsertDto;
-  return Object.hash(runtimeType,_this.name,_this.description,_this.year,_this.price,_this.link,_this.peopleId);
+  return Object.hash(runtimeType,_this.name,_this.description,_this.year,_this.price,_this.link,_this.isPurchased,_this.purchaseDate,_this.peopleId,_this.eventId);
 }
 
 @override
 String toString() {
   final _this = this as GiftUpsertDto;
-  return 'GiftUpsertDto(name: ${_this.name}, description: ${_this.description}, year: ${_this.year}, price: ${_this.price}, link: ${_this.link}, peopleId: ${_this.peopleId})';
+  return 'GiftUpsertDto(name: ${_this.name}, description: ${_this.description}, year: ${_this.year}, price: ${_this.price}, link: ${_this.link}, isPurchased: ${_this.isPurchased}, purchaseDate: ${_this.purchaseDate}, peopleId: ${_this.peopleId}, eventId: ${_this.eventId})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $GiftUpsertDtoCopyWith<$Res>  {
   factory $GiftUpsertDtoCopyWith(GiftUpsertDto value, $Res Function(GiftUpsertDto) _then) = _$GiftUpsertDtoCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'gift_name') String name,@JsonKey(name: 'gift_description') String? description,@JsonKey(name: 'gift_year') int? year, double price, String? link,@JsonKey(name: 'people_id') int peopleId
+@JsonKey(name: 'gift_name') String name,@JsonKey(name: 'gift_description') String? description,@JsonKey(name: 'gift_year') int? year, double price, String? link,@JsonKey(name: 'is_purchased') bool isPurchased,@JsonKey(name: 'purchase_date') String? purchaseDate,@JsonKey(name: 'people_id') int peopleId,@JsonKey(name: 'event_id') int? eventId
 });
 
 
@@ -71,15 +71,18 @@ class _$GiftUpsertDtoCopyWithImpl<$Res>
 
 /// Create a copy of GiftUpsertDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? description = freezed,Object? year = freezed,Object? price = null,Object? link = freezed,Object? peopleId = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? description = freezed,Object? year = freezed,Object? price = null,Object? link = freezed,Object? isPurchased = null,Object? purchaseDate = freezed,Object? peopleId = null,Object? eventId = freezed,}) {
   return _then(GiftUpsertDto(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,year: freezed == year ? _self.year : year // ignore: cast_nullable_to_non_nullable
 as int?,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as double,link: freezed == link ? _self.link : link // ignore: cast_nullable_to_non_nullable
+as String?,isPurchased: null == isPurchased ? _self.isPurchased : isPurchased // ignore: cast_nullable_to_non_nullable
+as bool,purchaseDate: freezed == purchaseDate ? _self.purchaseDate : purchaseDate // ignore: cast_nullable_to_non_nullable
 as String?,peopleId: null == peopleId ? _self.peopleId : peopleId // ignore: cast_nullable_to_non_nullable
-as int,
+as int,eventId: freezed == eventId ? _self.eventId : eventId // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -164,10 +167,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'gift_name')  String name, @JsonKey(name: 'gift_description')  String? description, @JsonKey(name: 'gift_year')  int? year,  double price,  String? link, @JsonKey(name: 'people_id')  int peopleId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'gift_name')  String name, @JsonKey(name: 'gift_description')  String? description, @JsonKey(name: 'gift_year')  int? year,  double price,  String? link, @JsonKey(name: 'is_purchased')  bool isPurchased, @JsonKey(name: 'purchase_date')  String? purchaseDate, @JsonKey(name: 'people_id')  int peopleId, @JsonKey(name: 'event_id')  int? eventId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GiftUpsertDto() when $default != null:
-return $default(_that.name,_that.description,_that.year,_that.price,_that.link,_that.peopleId);case _:
+return $default(_that.name,_that.description,_that.year,_that.price,_that.link,_that.isPurchased,_that.purchaseDate,_that.peopleId,_that.eventId);case _:
   return orElse();
 
 }
@@ -185,10 +188,10 @@ return $default(_that.name,_that.description,_that.year,_that.price,_that.link,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'gift_name')  String name, @JsonKey(name: 'gift_description')  String? description, @JsonKey(name: 'gift_year')  int? year,  double price,  String? link, @JsonKey(name: 'people_id')  int peopleId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'gift_name')  String name, @JsonKey(name: 'gift_description')  String? description, @JsonKey(name: 'gift_year')  int? year,  double price,  String? link, @JsonKey(name: 'is_purchased')  bool isPurchased, @JsonKey(name: 'purchase_date')  String? purchaseDate, @JsonKey(name: 'people_id')  int peopleId, @JsonKey(name: 'event_id')  int? eventId)  $default,) {final _that = this;
 switch (_that) {
 case _GiftUpsertDto():
-return $default(_that.name,_that.description,_that.year,_that.price,_that.link,_that.peopleId);case _:
+return $default(_that.name,_that.description,_that.year,_that.price,_that.link,_that.isPurchased,_that.purchaseDate,_that.peopleId,_that.eventId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +208,10 @@ return $default(_that.name,_that.description,_that.year,_that.price,_that.link,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'gift_name')  String name, @JsonKey(name: 'gift_description')  String? description, @JsonKey(name: 'gift_year')  int? year,  double price,  String? link, @JsonKey(name: 'people_id')  int peopleId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'gift_name')  String name, @JsonKey(name: 'gift_description')  String? description, @JsonKey(name: 'gift_year')  int? year,  double price,  String? link, @JsonKey(name: 'is_purchased')  bool isPurchased, @JsonKey(name: 'purchase_date')  String? purchaseDate, @JsonKey(name: 'people_id')  int peopleId, @JsonKey(name: 'event_id')  int? eventId)?  $default,) {final _that = this;
 switch (_that) {
 case _GiftUpsertDto() when $default != null:
-return $default(_that.name,_that.description,_that.year,_that.price,_that.link,_that.peopleId);case _:
+return $default(_that.name,_that.description,_that.year,_that.price,_that.link,_that.isPurchased,_that.purchaseDate,_that.peopleId,_that.eventId);case _:
   return null;
 
 }
@@ -220,7 +223,7 @@ return $default(_that.name,_that.description,_that.year,_that.price,_that.link,_
 @JsonSerializable()
 
 class _GiftUpsertDto implements GiftUpsertDto {
-  const _GiftUpsertDto({@JsonKey(name: 'gift_name') required this.name, @JsonKey(name: 'gift_description') required this.description, @JsonKey(name: 'gift_year') required this.year, required this.price, required this.link, @JsonKey(name: 'people_id') required this.peopleId});
+  const _GiftUpsertDto({@JsonKey(name: 'gift_name') required this.name, @JsonKey(name: 'gift_description') required this.description, @JsonKey(name: 'gift_year') required this.year, required this.price, required this.link, @JsonKey(name: 'is_purchased') required this.isPurchased, @JsonKey(name: 'purchase_date') required this.purchaseDate, @JsonKey(name: 'people_id') required this.peopleId, @JsonKey(name: 'event_id') required this.eventId});
   factory _GiftUpsertDto.fromJson(Map<String, dynamic> json) => _$GiftUpsertDtoFromJson(json);
 
 @override@JsonKey(name: 'gift_name') final  String name;
@@ -228,7 +231,10 @@ class _GiftUpsertDto implements GiftUpsertDto {
 @override@JsonKey(name: 'gift_year') final  int? year;
 @override final  double price;
 @override final  String? link;
+@override@JsonKey(name: 'is_purchased') final  bool isPurchased;
+@override@JsonKey(name: 'purchase_date') final  String? purchaseDate;
 @override@JsonKey(name: 'people_id') final  int peopleId;
+@override@JsonKey(name: 'event_id') final  int? eventId;
 
 /// Create a copy of GiftUpsertDto
 /// with the given fields replaced by the non-null parameter values.
@@ -243,18 +249,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GiftUpsertDto&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.year, year) || other.year == year)&&(identical(other.price, price) || other.price == price)&&(identical(other.link, link) || other.link == link)&&(identical(other.peopleId, peopleId) || other.peopleId == peopleId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GiftUpsertDto&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.year, year) || other.year == year)&&(identical(other.price, price) || other.price == price)&&(identical(other.link, link) || other.link == link)&&(identical(other.isPurchased, isPurchased) || other.isPurchased == isPurchased)&&(identical(other.purchaseDate, purchaseDate) || other.purchaseDate == purchaseDate)&&(identical(other.peopleId, peopleId) || other.peopleId == peopleId)&&(identical(other.eventId, eventId) || other.eventId == eventId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,name,description,year,price,link,peopleId);
+    return Object.hash(runtimeType,name,description,year,price,link,isPurchased,purchaseDate,peopleId,eventId);
 }
 
 @override
 String toString() {
-    return 'GiftUpsertDto(name: $name, description: $description, year: $year, price: $price, link: $link, peopleId: $peopleId)';
+    return 'GiftUpsertDto(name: $name, description: $description, year: $year, price: $price, link: $link, isPurchased: $isPurchased, purchaseDate: $purchaseDate, peopleId: $peopleId, eventId: $eventId)';
 }
 
 
@@ -265,7 +271,7 @@ abstract mixin class _$GiftUpsertDtoCopyWith<$Res> implements $GiftUpsertDtoCopy
   factory _$GiftUpsertDtoCopyWith(_GiftUpsertDto value, $Res Function(_GiftUpsertDto) _then) = __$GiftUpsertDtoCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'gift_name') String name,@JsonKey(name: 'gift_description') String? description,@JsonKey(name: 'gift_year') int? year, double price, String? link,@JsonKey(name: 'people_id') int peopleId
+@JsonKey(name: 'gift_name') String name,@JsonKey(name: 'gift_description') String? description,@JsonKey(name: 'gift_year') int? year, double price, String? link,@JsonKey(name: 'is_purchased') bool isPurchased,@JsonKey(name: 'purchase_date') String? purchaseDate,@JsonKey(name: 'people_id') int peopleId,@JsonKey(name: 'event_id') int? eventId
 });
 
 
@@ -282,15 +288,18 @@ class __$GiftUpsertDtoCopyWithImpl<$Res>
 
 /// Create a copy of GiftUpsertDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? description = freezed,Object? year = freezed,Object? price = null,Object? link = freezed,Object? peopleId = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? description = freezed,Object? year = freezed,Object? price = null,Object? link = freezed,Object? isPurchased = null,Object? purchaseDate = freezed,Object? peopleId = null,Object? eventId = freezed,}) {
   return _then(_GiftUpsertDto(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,year: freezed == year ? _self.year : year // ignore: cast_nullable_to_non_nullable
 as int?,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as double,link: freezed == link ? _self.link : link // ignore: cast_nullable_to_non_nullable
+as String?,isPurchased: null == isPurchased ? _self.isPurchased : isPurchased // ignore: cast_nullable_to_non_nullable
+as bool,purchaseDate: freezed == purchaseDate ? _self.purchaseDate : purchaseDate // ignore: cast_nullable_to_non_nullable
 as String?,peopleId: null == peopleId ? _self.peopleId : peopleId // ignore: cast_nullable_to_non_nullable
-as int,
+as int,eventId: freezed == eventId ? _self.eventId : eventId // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 

@@ -15,6 +15,7 @@ final authNotifierProvider = NotifierProvider<AuthManager, AuthStatus>(
 class AuthManager extends Notifier<AuthStatus> {
   String? _jwt;
   String? _email;
+  bool _hasJustLoggedIn = false;
 
   @override
   AuthStatus build() {
@@ -48,6 +49,10 @@ class AuthManager extends Notifier<AuthStatus> {
   /// Récupère l'email de l'utilisateur actuellement connecté.
   String? get getEmail => _email;
 
+  /// Whether the user has typed the code received by email since the application started.
+  /// Otherwise, its session comes from the storage of the device.
+  bool get hasJustLoggedIn => _hasJustLoggedIn;
+
   /// Indique si l'utilisateur est actuellement authentifié, avec un JWT non expiré.
   bool get isAuthenticated {
     final jwt = _jwt;
@@ -63,15 +68,22 @@ class AuthManager extends Notifier<AuthStatus> {
     await prefs.remove(SharedPreferencesKeys.jwtToken);
     _jwt = null;
     _email = null;
+    _hasJustLoggedIn = false;
     if (ref.mounted) state = AuthStatus.unauthenticated;
   }
 
-  /// Enregistre le JWT dans le stockage local et passe l'état à authentifié.
-  Future<void> setAuthenticated(String jwt) async {
+  /// Opens the session of a user who has just typed the code received by email.
+  Future<void> login(String jwt) async {
+    await saveJwt(jwt);
+    _hasJustLoggedIn = true;
+    if (ref.mounted) state = AuthStatus.authenticated;
+  }
+
+  /// Keeps the JWT of the session, given again by the server when the pseudo changes.
+  Future<void> saveJwt(String jwt) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(SharedPreferencesKeys.jwtToken, jwt);
     _jwt = jwt;
     _email = JwtPayload.tryParse(jwt)?.email;
-    if (ref.mounted) state = AuthStatus.authenticated;
   }
 }

@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Gift {
 
- int get id; String get name; String? get description; int? get year; double get price; String? get link; int get peopleId; DateTime get createdAt; DateTime get updatedAt;
+ int get id; String get name; String? get description;/// The year of the event the gift is given for.
+ int? get year; double get price; String? get link; bool get isPurchased;/// When the gift was purchased, or will be.
+ DateTime? get purchaseDate; int get peopleId; int? get eventId; DateTime get createdAt; DateTime get updatedAt;
 /// Create a copy of Gift
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +29,20 @@ $GiftCopyWith<Gift> get copyWith => _$GiftCopyWithImpl<Gift>(this as Gift, _$ide
 @override
 bool operator ==(Object other) {
   final _this = this as Gift;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Gift&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.year, _this.year) || other.year == _this.year)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.link, _this.link) || other.link == _this.link)&&(identical(other.peopleId, _this.peopleId) || other.peopleId == _this.peopleId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Gift&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.year, _this.year) || other.year == _this.year)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.link, _this.link) || other.link == _this.link)&&(identical(other.isPurchased, _this.isPurchased) || other.isPurchased == _this.isPurchased)&&(identical(other.purchaseDate, _this.purchaseDate) || other.purchaseDate == _this.purchaseDate)&&(identical(other.peopleId, _this.peopleId) || other.peopleId == _this.peopleId)&&(identical(other.eventId, _this.eventId) || other.eventId == _this.eventId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Gift;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.description,_this.year,_this.price,_this.link,_this.peopleId,_this.createdAt,_this.updatedAt);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.description,_this.year,_this.price,_this.link,_this.isPurchased,_this.purchaseDate,_this.peopleId,_this.eventId,_this.createdAt,_this.updatedAt);
 }
 
 @override
 String toString() {
   final _this = this as Gift;
-  return 'Gift(id: ${_this.id}, name: ${_this.name}, description: ${_this.description}, year: ${_this.year}, price: ${_this.price}, link: ${_this.link}, peopleId: ${_this.peopleId}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
+  return 'Gift(id: ${_this.id}, name: ${_this.name}, description: ${_this.description}, year: ${_this.year}, price: ${_this.price}, link: ${_this.link}, isPurchased: ${_this.isPurchased}, purchaseDate: ${_this.purchaseDate}, peopleId: ${_this.peopleId}, eventId: ${_this.eventId}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -51,7 +53,7 @@ abstract mixin class $GiftCopyWith<$Res>  {
   factory $GiftCopyWith(Gift value, $Res Function(Gift) _then) = _$GiftCopyWithImpl;
 @useResult
 $Res call({
- int id, String name, String? description, int? year, double price, String? link, int peopleId, DateTime createdAt, DateTime updatedAt
+ int id, String name, String? description, int? year, double price, String? link, bool isPurchased, DateTime? purchaseDate, int peopleId, int? eventId, DateTime createdAt, DateTime updatedAt
 });
 
 
@@ -68,7 +70,7 @@ class _$GiftCopyWithImpl<$Res>
 
 /// Create a copy of Gift
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? year = freezed,Object? price = null,Object? link = freezed,Object? peopleId = null,Object? createdAt = null,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? year = freezed,Object? price = null,Object? link = freezed,Object? isPurchased = null,Object? purchaseDate = freezed,Object? peopleId = null,Object? eventId = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(Gift(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -76,8 +78,11 @@ as String,description: freezed == description ? _self.description : description 
 as String?,year: freezed == year ? _self.year : year // ignore: cast_nullable_to_non_nullable
 as int?,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as double,link: freezed == link ? _self.link : link // ignore: cast_nullable_to_non_nullable
-as String?,peopleId: null == peopleId ? _self.peopleId : peopleId // ignore: cast_nullable_to_non_nullable
-as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String?,isPurchased: null == isPurchased ? _self.isPurchased : isPurchased // ignore: cast_nullable_to_non_nullable
+as bool,purchaseDate: freezed == purchaseDate ? _self.purchaseDate : purchaseDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,peopleId: null == peopleId ? _self.peopleId : peopleId // ignore: cast_nullable_to_non_nullable
+as int,eventId: freezed == eventId ? _self.eventId : eventId // ignore: cast_nullable_to_non_nullable
+as int?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));
@@ -164,10 +169,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  String? description,  int? year,  double price,  String? link,  int peopleId,  DateTime createdAt,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  String? description,  int? year,  double price,  String? link,  bool isPurchased,  DateTime? purchaseDate,  int peopleId,  int? eventId,  DateTime createdAt,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Gift() when $default != null:
-return $default(_that.id,_that.name,_that.description,_that.year,_that.price,_that.link,_that.peopleId,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.name,_that.description,_that.year,_that.price,_that.link,_that.isPurchased,_that.purchaseDate,_that.peopleId,_that.eventId,_that.createdAt,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -185,10 +190,10 @@ return $default(_that.id,_that.name,_that.description,_that.year,_that.price,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  String? description,  int? year,  double price,  String? link,  int peopleId,  DateTime createdAt,  DateTime updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  String? description,  int? year,  double price,  String? link,  bool isPurchased,  DateTime? purchaseDate,  int peopleId,  int? eventId,  DateTime createdAt,  DateTime updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _Gift():
-return $default(_that.id,_that.name,_that.description,_that.year,_that.price,_that.link,_that.peopleId,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.name,_that.description,_that.year,_that.price,_that.link,_that.isPurchased,_that.purchaseDate,_that.peopleId,_that.eventId,_that.createdAt,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +210,10 @@ return $default(_that.id,_that.name,_that.description,_that.year,_that.price,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  String? description,  int? year,  double price,  String? link,  int peopleId,  DateTime createdAt,  DateTime updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  String? description,  int? year,  double price,  String? link,  bool isPurchased,  DateTime? purchaseDate,  int peopleId,  int? eventId,  DateTime createdAt,  DateTime updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _Gift() when $default != null:
-return $default(_that.id,_that.name,_that.description,_that.year,_that.price,_that.link,_that.peopleId,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.name,_that.description,_that.year,_that.price,_that.link,_that.isPurchased,_that.purchaseDate,_that.peopleId,_that.eventId,_that.createdAt,_that.updatedAt);case _:
   return null;
 
 }
@@ -219,17 +224,22 @@ return $default(_that.id,_that.name,_that.description,_that.year,_that.price,_th
 /// @nodoc
 
 
-class _Gift implements Gift {
-  const _Gift({required this.id, required this.name, required this.description, required this.year, required this.price, required this.link, required this.peopleId, required this.createdAt, required this.updatedAt});
+class _Gift extends Gift {
+  const _Gift({required this.id, required this.name, required this.description, required this.year, required this.price, required this.link, required this.isPurchased, required this.purchaseDate, required this.peopleId, required this.eventId, required this.createdAt, required this.updatedAt}): super._();
   
 
 @override final  int id;
 @override final  String name;
 @override final  String? description;
+/// The year of the event the gift is given for.
 @override final  int? year;
 @override final  double price;
 @override final  String? link;
+@override final  bool isPurchased;
+/// When the gift was purchased, or will be.
+@override final  DateTime? purchaseDate;
 @override final  int peopleId;
+@override final  int? eventId;
 @override final  DateTime createdAt;
 @override final  DateTime updatedAt;
 
@@ -243,18 +253,18 @@ _$GiftCopyWith<_Gift> get copyWith => __$GiftCopyWithImpl<_Gift>(this, _$identit
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Gift&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.year, year) || other.year == year)&&(identical(other.price, price) || other.price == price)&&(identical(other.link, link) || other.link == link)&&(identical(other.peopleId, peopleId) || other.peopleId == peopleId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Gift&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.year, year) || other.year == year)&&(identical(other.price, price) || other.price == price)&&(identical(other.link, link) || other.link == link)&&(identical(other.isPurchased, isPurchased) || other.isPurchased == isPurchased)&&(identical(other.purchaseDate, purchaseDate) || other.purchaseDate == purchaseDate)&&(identical(other.peopleId, peopleId) || other.peopleId == peopleId)&&(identical(other.eventId, eventId) || other.eventId == eventId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,description,year,price,link,peopleId,createdAt,updatedAt);
+    return Object.hash(runtimeType,id,name,description,year,price,link,isPurchased,purchaseDate,peopleId,eventId,createdAt,updatedAt);
 }
 
 @override
 String toString() {
-    return 'Gift(id: $id, name: $name, description: $description, year: $year, price: $price, link: $link, peopleId: $peopleId, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'Gift(id: $id, name: $name, description: $description, year: $year, price: $price, link: $link, isPurchased: $isPurchased, purchaseDate: $purchaseDate, peopleId: $peopleId, eventId: $eventId, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
@@ -265,7 +275,7 @@ abstract mixin class _$GiftCopyWith<$Res> implements $GiftCopyWith<$Res> {
   factory _$GiftCopyWith(_Gift value, $Res Function(_Gift) _then) = __$GiftCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String name, String? description, int? year, double price, String? link, int peopleId, DateTime createdAt, DateTime updatedAt
+ int id, String name, String? description, int? year, double price, String? link, bool isPurchased, DateTime? purchaseDate, int peopleId, int? eventId, DateTime createdAt, DateTime updatedAt
 });
 
 
@@ -282,7 +292,7 @@ class __$GiftCopyWithImpl<$Res>
 
 /// Create a copy of Gift
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? year = freezed,Object? price = null,Object? link = freezed,Object? peopleId = null,Object? createdAt = null,Object? updatedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? year = freezed,Object? price = null,Object? link = freezed,Object? isPurchased = null,Object? purchaseDate = freezed,Object? peopleId = null,Object? eventId = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(_Gift(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -290,8 +300,11 @@ as String,description: freezed == description ? _self.description : description 
 as String?,year: freezed == year ? _self.year : year // ignore: cast_nullable_to_non_nullable
 as int?,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as double,link: freezed == link ? _self.link : link // ignore: cast_nullable_to_non_nullable
-as String?,peopleId: null == peopleId ? _self.peopleId : peopleId // ignore: cast_nullable_to_non_nullable
-as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String?,isPurchased: null == isPurchased ? _self.isPurchased : isPurchased // ignore: cast_nullable_to_non_nullable
+as bool,purchaseDate: freezed == purchaseDate ? _self.purchaseDate : purchaseDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,peopleId: null == peopleId ? _self.peopleId : peopleId // ignore: cast_nullable_to_non_nullable
+as int,eventId: freezed == eventId ? _self.eventId : eventId // ignore: cast_nullable_to_non_nullable
+as int?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));

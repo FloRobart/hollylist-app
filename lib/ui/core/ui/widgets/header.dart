@@ -2,83 +2,94 @@ import 'package:hollylist_app/config/app_config.dart';
 import 'package:hollylist_app/config/assets.dart';
 import 'package:hollylist_app/domain/use_cases/app_lock/app_lock_usecase.dart';
 import 'package:hollylist_app/routing/routes.dart';
-import 'package:hollylist_app/ui/core/themes/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Widget d'en-tête (AppBar) pour les écrans de l'application.
+/// Header of a page: its title and the way back, or the logo of the application on the main pages.
 class Header extends ConsumerWidget implements PreferredSizeWidget {
-  const Header({super.key});
+  const Header({super.key, this.title, this.actions = const []});
+
+  /// The title of the page, null on the main pages.
+  final String? title;
+
+  /// The actions of the page, before the ones of the application.
+  final List<Widget> actions;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
-  /* Réinitialise la navigation puis redirige vers la page d'accueil */
-  void _onPressedHomeButton(BuildContext context) {
-    final String currentRoute = GoRouter.of(context).state.matchedLocation;
-    if (currentRoute == AppRoutes.home) return;
+  /// Goes back to the former page, or to the home page when there is none: the address of this
+  /// page was opened directly.
+  void _goBack(BuildContext context) {
+    final router = GoRouter.of(context);
+    if (router.canPop()) return router.pop();
 
-    GoRouter.of(context).go(AppRoutes.home);
-  }
-
-  /* Redirige vers la page de profil si l'utilisateur n'est pas déjà sur cette page */
-  void _onPressedProfileButton(BuildContext context) {
-    final String currentRoute = GoRouter.of(context).state.matchedLocation;
-    if (currentRoute == AppRoutes.profile) return;
-
-    GoRouter.of(context).push(AppRoutes.profile);
+    router.go(AppRoutes.home);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final canGoBack = GoRouter.of(context).canPop();
+    final pageTitle = title;
 
     return AppBar(
       automaticallyImplyLeading: false,
-      titleSpacing: canGoBack ? 0 : NavigationToolbar.kMiddleSpacing,
-      leading: canGoBack
-          ? IconButton(
-              onPressed: () => GoRouter.of(context).pop(),
+      titleSpacing: pageTitle == null ? NavigationToolbar.kMiddleSpacing : 0,
+      leading: pageTitle == null
+          ? null
+          : IconButton(
+              onPressed: () => _goBack(context),
               tooltip: 'Retour',
               icon: const Icon(Icons.arrow_back),
-            )
-          : null,
-      title: TextButton.icon(
-        onPressed: () => _onPressedHomeButton(context),
-        style: TextButton.styleFrom(
-          foregroundColor: theme.colorScheme.onSurface,
-        ),
-        icon: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4.0),
-          child: Image.asset(Assets.logo512, height: 40),
-        ),
-        label: Text(
-          AppConfig.appName,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: AppTheme.fontSizes[AppFontSize.xlarge],
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ),
+            ),
+      title: pageTitle == null
+          ? const _ApplicationName()
+          : Text(pageTitle, overflow: TextOverflow.ellipsis),
       actions: [
-        /// Verrouille l'application, avant de prêter l'appareil par exemple
+        ...actions,
+
+        /* Locks the application, before lending the device for example */
         IconButton(
           onPressed: () => ref.read(appLockUseCaseProvider).lock(),
           tooltip: 'Verrouiller HollyList',
           icon: const Icon(Icons.lock_outline),
         ),
 
-        /// Bouton de profil
-        IconButton(
-          onPressed: () => _onPressedProfileButton(context),
-          tooltip: 'Mon profil',
-          icon: const Icon(Icons.account_circle_outlined, size: 30),
-        ),
+        if (pageTitle == null)
+          IconButton(
+            onPressed: () => context.push(AppRoutes.profile),
+            tooltip: 'Mon profil et mes réglages',
+            icon: const Icon(Icons.account_circle_outlined, size: 28),
+          ),
 
         const SizedBox(width: 8),
+      ],
+    );
+  }
+}
+
+/// The logo and the name of the application.
+class _ApplicationName extends StatelessWidget {
+  const _ApplicationName();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Image.asset(Assets.logo192, height: 36),
+        const SizedBox(width: 10),
+        Flexible(
+          child: Text(
+            AppConfig.appName,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
       ],
     );
   }

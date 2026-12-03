@@ -21,7 +21,7 @@ class UserRepositoryRemote {
   Future<void> updatePseudo(String newPseudo) async {
     final String email = authManager.getEmail ?? '';
     final jwt = await userApiClient.updatePseudo(newPseudo, email);
-    await authManager.setAuthenticated(jwt);
+    await authManager.saveJwt(jwt);
   }
 
   /// Déconnecte l'utilisateur de tous les appareils via l'API.
