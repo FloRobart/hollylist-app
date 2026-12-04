@@ -5,7 +5,7 @@
     "display": "standalone",
     "background_color": "#721414",
     "theme_color": "#721414",
-    "description": "HollyList, votre application de gestion des cadeaux de Noël de vos proches, simple et efficace.",
+    "description": "Tout ce qui concerne vos proches : leurs goûts, les événements à ne pas oublier, vos idées et vos cadeaux.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

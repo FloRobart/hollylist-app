@@ -1,25 +1,16 @@
+import 'package:hollylist_app/ui/core/themes/status_colors.dart';
 import 'package:flutter/material.dart';
-
-enum AppFontSize { small, medium, large, xlarge, xxlarge }
 
 class AppTheme {
   AppTheme._();
 
-  /// Couleur principale de HollyList : le rouge de Noël du logo.
+  /// Main color of HollyList: the red of the logo.
   static const Color primarySeed = Color(0xFF721414);
 
-  /// Couleurs custom (faciles à changer)
+  /* Custom colors (easy to change) */
   static const Color successColor = Color(0xFF2E7D32);
   static const Color errorColor = Color(0xFFE53935);
   static const Color warningColor = Color(0xFFFF9800);
-
-  static const fontSizes = {
-    AppFontSize.small: 12.0,
-    AppFontSize.medium: 16.0,
-    AppFontSize.large: 20.0,
-    AppFontSize.xlarge: 24.0,
-    AppFontSize.xxlarge: 28.0,
-  };
 
   /// LIGHT THEME
   static ThemeData light() => _buildTheme(Brightness.light);
@@ -27,7 +18,7 @@ class AppTheme {
   /// DARK THEME
   static ThemeData dark() => _buildTheme(Brightness.dark);
 
-  /// Construit le thème d'une luminosité : clair et sombre ne diffèrent que par leurs couleurs.
+  /// Builds the theme of a brightness: light and dark only differ by their colors.
   static ThemeData _buildTheme(Brightness brightness) {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: primarySeed,
@@ -42,7 +33,14 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
+
+      /* Large enough for a finger on every device: a browser would make the buttons smaller */
+      visualDensity: VisualDensity.standard,
       colorScheme: colorScheme,
+
+      extensions: [
+        brightness == Brightness.light ? StatusColors.light : StatusColors.dark,
+      ],
 
       scaffoldBackgroundColor: colorScheme.surface,
 
@@ -50,6 +48,17 @@ class AppTheme {
         backgroundColor: colorScheme.surface,
         foregroundColor: colorScheme.onSurface,
         elevation: 0,
+      ),
+
+      cardTheme: CardThemeData(
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        color: colorScheme.surfaceContainerLow,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: colorScheme.outlineVariant),
+        ),
       ),
 
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -65,6 +74,7 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: colorScheme.primary,
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
           side: BorderSide(color: colorScheme.primary),
           shape: roundedShape,
         ),

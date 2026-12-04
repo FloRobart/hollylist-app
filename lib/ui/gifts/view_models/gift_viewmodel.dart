@@ -60,4 +60,15 @@ class GiftViewModel extends AsyncNotifier<List<Gift>> {
       _currentGifts.where((gift) => gift.peopleId != peopleId).toList(),
     );
   }
+
+  /// Removes a deleted event from its gifts, as the database did.
+  void forgetEvent(int eventId) {
+    state = AsyncData(
+      _currentGifts.map((gift) => _withoutEvent(gift, eventId)).toList(),
+    );
+  }
+
+  Gift _withoutEvent(Gift gift, int eventId) {
+    return gift.eventId == eventId ? gift.copyWith(eventId: null) : gift;
+  }
 }

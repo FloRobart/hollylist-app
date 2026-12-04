@@ -24,13 +24,6 @@ class ProfileScreenViewmodel {
   Future<void> updatePseudo(String newPseudo) =>
       useCase.updatePseudo(newPseudo);
 
-  /// Change le code de verrouillage de l'application.
-  Future<void> changeAppLockCode(String newCode) =>
-      useCase.changeAppLockCode(newCode);
-
-  /// Verrouille l'application.
-  void lockApp() => useCase.lockApp();
-
   /// Déconnecte l'utilisateur de cet appareil.
   Future<void> logout() => useCase.logout();
 

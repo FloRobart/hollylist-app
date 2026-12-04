@@ -1,19 +1,11 @@
 import 'package:hollylist_app/domain/models/peoples/people.dart';
-import 'package:hollylist_app/ui/core/themes/theme.dart';
 import 'package:flutter/material.dart';
 
-/// Avatar d'un proche, avec l'initiale de son prénom : vert s'il a déjà un cadeau cette année,
-/// rouge s'il n'en a pas encore, pour voir d'un coup d'œil à qui il en manque un.
+/// Avatar of a person: the first letter of its first name. Its color only tells people apart.
 class PeopleAvatar extends StatelessWidget {
-  const PeopleAvatar({
-    super.key,
-    required this.people,
-    required this.hasGiftThisYear,
-    this.radius = 22,
-  });
+  const PeopleAvatar({super.key, required this.people, this.radius = 22});
 
   final People people;
-  final bool hasGiftThisYear;
   final double radius;
 
   String get _initial {
@@ -23,18 +15,28 @@ class PeopleAvatar extends StatelessWidget {
     return firstName.characters.first.toUpperCase();
   }
 
+  /// One color of the theme for each person, always the same one.
+  (Color, Color) _pickColors(ColorScheme colorScheme) {
+    final colorPairs = [
+      (colorScheme.primaryContainer, colorScheme.onPrimaryContainer),
+      (colorScheme.secondaryContainer, colorScheme.onSecondaryContainer),
+      (colorScheme.tertiaryContainer, colorScheme.onTertiaryContainer),
+      (colorScheme.surfaceContainerHighest, colorScheme.onSurface),
+    ];
+
+    return colorPairs[people.id % colorPairs.length];
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: hasGiftThisYear
-          ? 'A déjà un cadeau cette année'
-          : 'Pas encore de cadeau cette année',
+    final (background, foreground) = _pickColors(Theme.of(context).colorScheme);
+
+    /* The name is always written next to the avatar: a screen reader must not spell the letter */
+    return ExcludeSemantics(
       child: CircleAvatar(
         radius: radius,
-        backgroundColor: hasGiftThisYear
-            ? AppTheme.successColor
-            : AppTheme.errorColor,
-        foregroundColor: Colors.white,
+        backgroundColor: background,
+        foregroundColor: foreground,
         child: Text(
           _initial,
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: radius * 0.8),

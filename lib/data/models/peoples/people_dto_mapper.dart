@@ -4,13 +4,15 @@ import 'package:hollylist_app/utils/iso_date.dart';
 
 extension PeopleDtoMapper on PeopleDto {
   People toDomain() {
-    final birthDate = dateOfBirth;
-
     return People(
       id: id,
       firstName: firstName,
       lastName: lastName,
-      dateOfBirth: birthDate == null ? null : parseIsoDate(birthDate),
+      dateOfBirth: parseNullableIsoDate(dateOfBirth),
+      isBirthYearKnown: isBirthYearKnown,
+      description: description,
+      interests: interests,
+      dislikes: dislikes,
       createdAt: DateTime.parse(createdAt).toLocal(),
       updatedAt: DateTime.parse(updatedAt).toLocal(),
     );

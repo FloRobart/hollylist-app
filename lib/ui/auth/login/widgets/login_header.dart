@@ -12,7 +12,7 @@ class LoginHeader extends StatelessWidget {
     return Column(
       children: [
         Text(
-          'Connectez-vous pour retrouver les cadeaux de vos proches en un coup d’œil. $appName vous permet de noter, pour chacun de vos proches, les cadeaux de chaque année et leur prix.',
+          '$appName réunit tout ce qui concerne vos proches : ce qu\'ils aiment, les événements à ne pas oublier, vos idées et vos cadeaux.',
           textAlign: TextAlign.center,
         ),
 
@@ -26,20 +26,20 @@ class LoginHeader extends StatelessWidget {
         const SizedBox(height: 32),
 
         _HelpQuestion(
-          question: 'Comment créer un compte ?',
+          question: 'Comment créer un compte ?',
           answer: 'Il n\'y a aucune différence pour vous entre la connexion et l\'inscription.\n\nEntrez votre adresse e-mail pour vous connecter ou créer un compte.\n\nSi vous avez déjà un compte avec cette adresse e-mail, vous vous connectez et retrouvez vos données.\nSi vous n’avez pas de compte, un compte vous est créé.',
         ),
 
         _HelpQuestion(
-          question: 'Pourquoi il n\'y a pas de mot de passe ?',
+          question: 'Pourquoi il n\'y a pas de mot de passe ?',
           answer:
               '$appName utilise une méthode d\'authentification sans mot de passe pour simplifier la connexion.\n\nLorsque vous entrez votre adresse e-mail, vous recevez par e-mail un code à usage unique, à saisir pour vérifier votre identité.\n\nCette méthode est plus simple et plus sûre : elle élimine les risques des mots de passe faibles, réutilisés, volés ou oubliés.',
         ),
 
         _HelpQuestion(
-          question: 'Comment sont sécurisées mes données ?',
+          question: 'Comment sont sécurisées mes données ?',
           answer:
-              'Vos proches ne découvrent pas leurs cadeaux : un code, que vous choisissez, verrouille $appName à chaque ouverture.\n\nVos listes ne sont jamais gardées sur l\'appareil : elles restent sur le serveur, accessibles uniquement avec votre compte.\n\nAucune donnée n\'est utilisée à des fins commerciales ou publicitaires, ni partagée avec des tiers. Seul le strict nécessaire est collecté.',
+              'Vos proches ne découvrent pas leurs cadeaux : un code à 4 chiffres, que vous choisissez, verrouille $appName à chaque ouverture, sur tous vos appareils.\n\nVos listes ne sont jamais gardées sur l\'appareil : elles restent sur le serveur, accessibles uniquement avec votre compte.\n\nAucune donnée n\'est utilisée à des fins commerciales ou publicitaires, ni partagée avec des tiers. Seul le strict nécessaire est collecté.',
         ),
       ],
     );

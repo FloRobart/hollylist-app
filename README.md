@@ -1,12 +1,16 @@
 # HollyList — Application
 
-HollyList est l'application qui permet de gérer facilement les cadeaux de Noël de ses proches : pour chacun, les cadeaux de chaque année, leur prix, une description et un lien. L'accueil montre le budget de Noël de l'année, et en rouge les proches qui n'ont pas encore de cadeau.
+HollyList est l'application qui réunit tout ce qui concerne ses proches : ce qu'ils aiment et n'aiment pas, les événements à ne pas oublier, les idées et les cadeaux. Elle prévient 1 mois et 1 semaine avant chaque événement, pour avoir le temps de trouver un cadeau.
 
 Elle fonctionne sur le web (image Docker servie par nginx) et sur Android. Les données viennent de `hollylist-api`, et la connexion de [Floraccess](https://github.com/FloRobart/FlorAccess_server).
 
 # Table des matières
 
 - [Fonctionnement](#fonctionnement)
+  - [Les pages](#les-pages)
+  - [Le code](#le-code)
+  - [Les rappels](#les-rappels)
+  - [Simple à utiliser](#simple-à-utiliser)
 - [Architecture](#architecture)
 - [Configuration des environnements](#configuration-des-environnements)
 - [Développement](#développement)
@@ -16,9 +20,58 @@ Elle fonctionne sur le web (image Docker servie par nginx) et sur Android. Les d
 # Fonctionnement
 
 - **Connexion sans mot de passe** : l'utilisateur entre son email, reçoit un code de 6 caractères (lettres majuscules et chiffres), puis le saisit. Floraccess crée le compte s'il n'existe pas : connexion et inscription ne font qu'un.
-- **Code de l'application** : après la première connexion, l'utilisateur choisit un code de 4 à 12 chiffres, demandé à chaque ouverture, pour que ses proches ne découvrent pas leurs cadeaux sur son appareil. Seule son empreinte (PBKDF2-HMAC-SHA256 salé) est stockée. « Code oublié ? » déconnecte l'utilisateur : il doit se reconnecter par email pour en choisir un nouveau. La déconnexion supprime aussi le code.
-- **Rien n'est gardé sur l'appareil**, à part le JWT, l'email de connexion, le thème et l'empreinte du code : les listes de cadeaux restent sur le serveur. Au démarrage, l'application supprime ce que l'ancienne version laissait dans le stockage (le code en clair et une copie de tous les cadeaux).
+- **Rien n'est gardé sur l'appareil**, à part le JWT, l'email de connexion, le thème et le choix des rappels : les listes restent sur le serveur. Au démarrage, l'application supprime ce que les anciennes versions laissaient dans le stockage (le code, en clair ou haché, et une copie de tous les cadeaux).
 - **Session refusée par le serveur** (expirée, ou « déconnexion de tous les appareils ») : l'application revient d'elle-même à l'écran de connexion.
+
+## Les pages
+
+| Page | Ce qu'elle montre |
+|---|---|
+| À venir | Les prochains événements : quand, pour qui, si le cadeau est trouvé ou acheté, et quoi faire ensuite |
+| Proches | Chaque proche avec son prochain événement, s'il a un cadeau pour cet événement, et ses idées |
+| Cadeaux | La liste de courses, les idées, ce qui est acheté et ce qui est offert, avec les prix |
+| Fiche d'un proche | Ses événements, sa description, ses goûts, ses idées et tous ses cadeaux |
+| Fiche d'un événement | Le cadeau de chaque proche et le budget, année par année |
+
+Un cadeau passe par quatre étapes, que l'application trouve elle-même :
+
+| Étape | Quand |
+|---|---|
+| Idée | Noté pour plus tard, sans date ni achat |
+| À acheter | Choisi pour un événement, ou avec un achat prévu |
+| Acheté | L'achat est fait, l'événement reste à venir |
+| Offert | L'événement est passé |
+
+Les dates des événements sont toutes calculées par l'API, pour que chaque appareil dise la même chose.
+
+## Le code
+
+Un code à **4 chiffres**, choisi à la première utilisation, cache l'application : les proches ne voient pas leurs cadeaux. Il n'y a pas de déverrouillage par empreinte digitale.
+
+- Il est **le même sur tous les appareils** : le serveur garde son empreinte, l'appareil ne garde rien.
+- Il est demandé à chaque ouverture, et après **1 minute** passée hors de l'application. Les pages sont cachées, pas fermées : un formulaire en cours est toujours là ensuite.
+- Après 5 codes faux, il faut attendre 5 minutes.
+- **« Code oublié ? »** déconnecte l'utilisateur. Après sa reconnexion par email, il en choisit un nouveau.
+- Il cache **l'écran** à ceux qui utilisent le même appareil. Ce n'est pas une deuxième connexion : c'est la session (le JWT) qui donne accès aux données sur le serveur.
+- Sur Android, l'aperçu dans la liste des applications récentes est vide. Avant Android 13, cela empêche aussi les captures d'écran.
+
+## Les rappels
+
+Une notification, **1 mois et 1 semaine avant** chaque événement daté. Elle ne nomme jamais un cadeau : l'écran peut être vu par la personne à qui il est destiné. Chaque appareil les active lui-même.
+
+- **Android** : l'application programme ses notifications toute seule, à 9 h, à partir de ce que donne l'API. Elles apparaissent même sans réseau, et n'utilisent aucun service de Google.
+- **Navigateur** : l'API les envoie (Web Push), et `web/push_service_worker.js` les affiche, même si HollyList est fermé. Sur iPhone, il faut d'abord ajouter HollyList à l'écran d'accueil.
+
+## Simple à utiliser
+
+L'application doit rester facile pour tous, y compris avec un trouble du neurodéveloppement (TDAH, autisme, troubles dys...). Toute nouvelle page suit ces règles :
+
+- **une seule action principale** par page, avec un verbe : « Choisir un cadeau », « J'ai acheté « ... » » ;
+- **jamais une information par la couleur seule** : toujours une icône et un texte ;
+- **des dates concrètes** : « samedi 12 décembre », puis « dans 10 jours » ;
+- **l'essentiel d'abord**, le reste se déplie ;
+- **le moins possible à saisir** : seul le prénom d'un proche, ou le nom d'un cadeau, est obligatoire ;
+- **pas de piège** : ce qui est fait peut être annulé, et ce qui ne peut pas l'être demande une confirmation.
 
 # Architecture
 
@@ -27,12 +80,15 @@ La même que celle d'`econoris-app` : MVVM avec [Riverpod](https://riverpod.dev)
 ```
 lib/
 ├── config/        ← configuration (.env, --dart-define), clés du stockage, constantes
-├── data/          ← DTO, repositories, clients d'API, session (AuthManager) et verrouillage (AppLockManager)
+├── data/          ← DTO, repositories, clients d'API, session (AuthManager), verrouillage (AppLockManager) et notifications
 ├── domain/        ← modèles de l'application et cas d'utilisation
-├── routing/       ← routes, et route_guard.dart qui décide où envoyer l'utilisateur
+├── routing/       ← routes, et route_guard.dart qui décide où envoyer l'utilisateur selon sa session
 ├── ui/            ← écrans, widgets et view models
 └── utils/
 ```
+
+- `ui/core/view_models/user_data.dart` réunit les proches, les cadeaux et les événements, et en déduit ce que montrent toutes les pages.
+- `ui/app_lock/widgets/app_lock_gate.dart` cache toutes les pages tant que le code n'est pas tapé.
 
 Après un changement d'un modèle freezed ou d'un DTO, régénérer le code :
 

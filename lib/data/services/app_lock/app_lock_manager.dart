@@ -1,81 +1,82 @@
 import 'package:hollylist_app/data/repositories/app_lock/app_lock_repository.dart';
-import 'package:hollylist_app/data/services/app_lock/app_lock_code_hasher.dart';
+import 'package:hollylist_app/data/services/auth/auth_manager.dart';
+import 'package:hollylist_app/domain/models/app_lock/app_lock_verification.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Les états possibles du verrouillage de l'application.
+/// The states of the lock of the application.
 enum AppLockStatus {
-  /// L'état n'est pas encore lu dans le stockage.
-  unknown,
-
-  /// Aucun code n'est défini : il doit l'être avant d'accéder aux données.
+  /// The user has no code yet: it must choose one before seeing anything.
   needsSetup,
 
-  /// Un code est défini, et il doit être saisi.
+  /// The code must be typed.
   locked,
 
-  /// Le bon code a été saisi.
+  /// The right code has been typed.
   unlocked,
 }
 
-/// Fournit une instance de [AppLockManager] pour gérer le verrouillage global de l'application.
-final appLockManagerProvider = NotifierProvider<AppLockManager, AppLockStatus>(
-  AppLockManager.new,
-);
+/// Provides the [AppLockManager] of the application.
+final appLockManagerProvider =
+    AsyncNotifierProvider<AppLockManager, AppLockStatus>(AppLockManager.new);
 
-/// Gère le code qui verrouille l'application à chaque ouverture, pour que les proches qui
-/// utilisent le même appareil ne voient pas leurs cadeaux.
-class AppLockManager extends Notifier<AppLockStatus> {
-  static const AppLockCodeHasher _hasher = AppLockCodeHasher();
-
+/// Locks the application with a code of 4 digits, so that the people around the user do not see
+/// their gifts. The server keeps the code, the same one for every device of the user.
+class AppLockManager extends AsyncNotifier<AppLockStatus> {
   AppLockRepository get _repository => ref.read(appLockRepositoryProvider);
 
   @override
-  AppLockStatus build() {
-    _init();
-    return AppLockStatus.unknown;
+  Future<AppLockStatus> build() async {
+    /* Rebuilt at each login and logout: the code belongs to the user */
+    final authStatus = ref.watch(authNotifierProvider);
+    if (authStatus != AuthStatus.authenticated) return AppLockStatus.locked;
+
+    /* The code received by email proves who the user is better than the code of the application */
+    final hasJustLoggedIn = ref
+        .read(authNotifierProvider.notifier)
+        .hasJustLoggedIn;
+    if (hasJustLoggedIn) await _repository.deleteForgottenCode();
+
+    final isCodeSet = await _repository.isCodeSet();
+    if (!isCodeSet) return AppLockStatus.needsSetup;
+
+    return hasJustLoggedIn ? AppLockStatus.unlocked : AppLockStatus.locked;
   }
 
-  /// Lit dans le stockage si un code est défini : l'application démarre alors verrouillée.
-  Future<void> _init() async {
-    final codeHash = await _repository.getCodeHash();
-    if (!ref.mounted) return;
-
-    state = codeHash == null ? AppLockStatus.needsSetup : AppLockStatus.locked;
-  }
-
-  /// Définit un nouveau code, puis déverrouille l'application.
+  /// Chooses the code of a user who has none, then opens the application.
   Future<void> setCode(String code) async {
-    await _repository.saveCodeHash(_hasher.createHash(code));
-    if (ref.mounted) state = AppLockStatus.unlocked;
+    try {
+      await _repository.setCode(code);
+    } catch (_) {
+      /* Another device may have chosen a code meanwhile: it must then be typed, not chosen */
+      ref.invalidateSelf();
+      rethrow;
+    }
+
+    if (ref.mounted) state = const AsyncData(AppLockStatus.unlocked);
   }
 
-  /// Déverrouille l'application si le code est le bon.
-  /// Retourne false si le code est faux ou si aucun code n'est défini.
-  Future<bool> unlock(String code) async {
-    final codeHash = await _repository.getCodeHash();
-    if (codeHash == null || !_hasher.matches(code, codeHash)) return false;
+  /// Opens the application if the code is the right one.
+  Future<AppLockVerification> unlock(String code) async {
+    final verification = await _repository.verifyCode(code);
+    if (verification.isValid && ref.mounted) {
+      state = const AsyncData(AppLockStatus.unlocked);
+    }
 
-    if (ref.mounted) state = AppLockStatus.unlocked;
-    return true;
+    return verification;
   }
 
-  /// Déverrouille l'application après une connexion : l'utilisateur vient de prouver son
-  /// identité avec le code reçu par email, ce qui vaut mieux que le code de l'application.
-  /// Sans code défini, l'application reste en attente d'un nouveau code.
-  void unlockAfterLogin() {
-    if (state != AppLockStatus.locked) return;
-    state = AppLockStatus.unlocked;
+  /// Changes the code, if the current one is right.
+  Future<AppLockVerification> changeCode(String currentCode, String newCode) {
+    return _repository.changeCode(currentCode, newCode);
   }
 
-  /// Verrouille l'application. Sans effet si aucun code n'est défini.
+  /// Remembers that the user has forgotten its code: the next login will delete it.
+  Future<void> rememberForgottenCode() => _repository.rememberForgottenCode();
+
+  /// Locks the application. Without effect while no code has been typed.
   void lock() {
-    if (state != AppLockStatus.unlocked) return;
-    state = AppLockStatus.locked;
-  }
+    if (state.value != AppLockStatus.unlocked) return;
 
-  /// Supprime le code. À la prochaine connexion, un nouveau code sera demandé.
-  Future<void> reset() async {
-    await _repository.deleteCodeHash();
-    if (ref.mounted) state = AppLockStatus.needsSetup;
+    state = const AsyncData(AppLockStatus.locked);
   }
 }

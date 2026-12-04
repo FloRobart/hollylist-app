@@ -1,34 +1,28 @@
-import 'package:hollylist_app/config/shared_preferences_keys.dart';
+import 'package:hollylist_app/data/repositories/app_lock/app_lock_repository_impl.dart';
+import 'package:hollylist_app/data/repositories/app_lock/app_lock_repository_local.dart';
+import 'package:hollylist_app/data/services/api/app_lock/app_lock_api_client.dart';
+import 'package:hollylist_app/domain/models/app_lock/app_lock_verification.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-/// Fournit une instance d'[AppLockRepository].
+/// Provides an [AppLockRepository].
 final appLockRepositoryProvider = Provider<AppLockRepository>((ref) {
-  return const AppLockRepository();
+  return AppLockRepositoryImpl(
+    appLockApiClient: ref.read(appLockApiClientProvider),
+    local: const AppLockRepositoryLocal(),
+  );
 });
 
-/// Stockage local de l'empreinte du code de verrouillage. Le code lui-même n'est jamais stocké.
-class AppLockRepository {
-  const AppLockRepository();
+/// Repository interface for the code that locks the application.
+/// The server keeps it, the same one for every device of the user: nothing is stored on this one.
+abstract class AppLockRepository {
+  Future<bool> isCodeSet();
+  Future<AppLockVerification> verifyCode(String code);
+  Future<void> setCode(String code);
+  Future<AppLockVerification> changeCode(String currentCode, String newCode);
 
-  /// Récupère l'empreinte du code, ou null si aucun code n'est défini.
-  Future<String?> getCodeHash() async {
-    final sharedPreferences = await SharedPreferences.getInstance();
-    return sharedPreferences.getString(SharedPreferencesKeys.appLockCodeHash);
-  }
+  /// Remembers, until the next login, that the user has forgotten its code.
+  Future<void> rememberForgottenCode();
 
-  /// Enregistre l'empreinte du code, à la place de la précédente.
-  Future<void> saveCodeHash(String codeHash) async {
-    final sharedPreferences = await SharedPreferences.getInstance();
-    await sharedPreferences.setString(
-      SharedPreferencesKeys.appLockCodeHash,
-      codeHash,
-    );
-  }
-
-  /// Supprime l'empreinte du code.
-  Future<void> deleteCodeHash() async {
-    final sharedPreferences = await SharedPreferences.getInstance();
-    await sharedPreferences.remove(SharedPreferencesKeys.appLockCodeHash);
-  }
+  /// Deletes the code if the user has forgotten it. The server only accepts it soon after a login.
+  Future<void> deleteForgottenCode();
 }

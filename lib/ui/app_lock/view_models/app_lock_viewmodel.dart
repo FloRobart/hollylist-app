@@ -1,39 +1,70 @@
-import 'package:hollylist_app/config/constantes.dart';
+import 'package:hollylist_app/domain/models/app_lock/app_lock_verification.dart';
 import 'package:hollylist_app/domain/use_cases/app_lock/app_lock_usecase.dart';
+import 'package:hollylist_app/ui/core/ui/utils/error_message.dart';
+import 'package:hollylist_app/ui/core/ui/utils/pluralize.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Fournit une instance d'[AppLockViewModel].
+/// Provides an [AppLockViewModel].
 final appLockViewModelProvider = Provider<AppLockViewModel>((ref) {
   return AppLockViewModel(appLockUseCase: ref.read(appLockUseCaseProvider));
 });
 
-/// ViewModel de l'écran de verrouillage.
+/// ViewModel of the screens of the code. Each action returns the message to show, or null when it
+/// succeeds.
 class AppLockViewModel {
   AppLockViewModel({required this.appLockUseCase});
 
   final AppLockUseCase appLockUseCase;
 
-  /// Définit un nouveau code. Le routeur ouvre ensuite l'application.
-  Future<void> setCode(String code) => appLockUseCase.setCode(code);
-
-  /// Déverrouille l'application. Retourne false si le code est faux.
-  Future<bool> unlock(String code) => appLockUseCase.unlock(code);
-
-  /// Code oublié : déconnecte l'utilisateur, qui définira un nouveau code après s'être reconnecté.
-  Future<void> forgetCode() => appLockUseCase.forgetCode();
-}
-
-/// Un code de verrouillage valide : uniquement des chiffres, de la longueur autorisée.
-String? validateAppLockCode(String? value) {
-  final code = value ?? '';
-  if (code.isEmpty) return 'Le code est obligatoire';
-  if (!RegExp(r'^\d+$').hasMatch(code)) return 'Uniquement des chiffres';
-
-  final isTooShort = code.length < Constantes.minAppLockCodeLength;
-  final isTooLong = code.length > Constantes.maxAppLockCodeLength;
-  if (isTooShort || isTooLong) {
-    return 'Entre ${Constantes.minAppLockCodeLength} et ${Constantes.maxAppLockCodeLength} chiffres';
+  /// Chooses the code of a user who has none. The application then opens.
+  Future<String?> setCode(String code) async {
+    try {
+      await appLockUseCase.setCode(code);
+      return null;
+    } catch (error) {
+      return describeError(error);
+    }
   }
 
-  return null;
+  /// Opens the application if the code is the right one.
+  Future<String?> unlock(String code) {
+    return _describeFailure(() => appLockUseCase.unlock(code));
+  }
+
+  /// Changes the code, if the current one is right.
+  Future<String?> changeCode(String currentCode, String newCode) {
+    return _describeFailure(
+      () => appLockUseCase.changeCode(currentCode, newCode),
+    );
+  }
+
+  /// Forgotten code: logs the user out, who chooses a new code after its next login.
+  Future<void> forgetCode() => appLockUseCase.forgetCode();
+
+  Future<String?> _describeFailure(
+    Future<AppLockVerification> Function() verify,
+  ) async {
+    try {
+      return describeVerification(await verify());
+    } catch (error) {
+      return describeError(error);
+    }
+  }
+}
+
+/// Explains why a code was refused, or returns null if it was accepted.
+String? describeVerification(AppLockVerification verification) {
+  return switch (verification.status) {
+    AppLockVerificationStatus.valid => null,
+    AppLockVerificationStatus.wrong =>
+      'Code incorrect. Encore ${pluralize(verification.remainingAttempts, 'essai', 'essais')}.',
+    AppLockVerificationStatus.blocked =>
+      'Trop d\'essais. Réessayez dans ${_writeDelay(verification.retryAfter)}.',
+  };
+}
+
+/// Writes a delay in minutes, rounded up so that it is never too short.
+String _writeDelay(Duration delay) {
+  final minutes = (delay.inSeconds / Duration.secondsPerMinute).ceil();
+  return pluralize(minutes < 1 ? 1 : minutes, 'minute', 'minutes');
 }
