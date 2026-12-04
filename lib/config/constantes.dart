@@ -14,6 +14,14 @@ class Constantes {
   static const int maxGiftLinkLength = 2048;
   static const double maxGiftPrice = 9999999999.99;
 
+  /* Wishes: the wishlist of the user */
+  static const int maxWishNameLength = 255;
+  static const int maxWishDescriptionLength = 2000;
+  static const int maxWishLinkLength = 2048;
+
+  /* Name a relative gives when it reserves a wish of a shared wishlist */
+  static const int maxReservedByLength = 100;
+
   /* Events */
   static const int maxEventNameLength = 255;
   static const int maxEventDescriptionLength = 2000;

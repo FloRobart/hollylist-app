@@ -1,6 +1,6 @@
 import 'package:hollylist_app/domain/models/events/event_type.dart';
 import 'package:hollylist_app/ui/gifts/view_models/gift_occasion.dart';
-import 'package:hollylist_app/ui/gifts/view_models/web_link.dart';
+import 'package:hollylist_app/ui/core/ui/utils/web_link.dart';
 import 'package:hollylist_app/ui/gifts/widgets/other_occasion_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
 

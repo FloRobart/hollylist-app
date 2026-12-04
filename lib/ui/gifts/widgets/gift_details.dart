@@ -1,6 +1,9 @@
 import 'package:hollylist_app/domain/models/gifts/gift.dart';
 import 'package:hollylist_app/ui/core/ui/utils/format_date.dart';
 import 'package:hollylist_app/ui/core/ui/utils/format_price.dart';
+import 'package:hollylist_app/ui/core/ui/widgets/detail_line.dart';
+import 'package:hollylist_app/ui/core/ui/widgets/edit_buttons.dart';
+import 'package:hollylist_app/ui/core/ui/widgets/link_buttons.dart';
 import 'package:hollylist_app/ui/core/ui/widgets/status_pill.dart';
 import 'package:hollylist_app/ui/core/view_models/user_data.dart';
 import 'package:hollylist_app/ui/gifts/view_models/gift_occasion.dart';
@@ -60,8 +63,8 @@ class GiftDetails extends StatelessWidget {
               onChanged: onPurchasedChanged,
             ),
           if (gift.link != null)
-            _LinkButtons(onOpen: onOpenLink, onCopy: onCopyLink),
-          _EditButtons(onEdit: onEdit, onDelete: onDelete),
+            LinkButtons(onOpen: onOpenLink, onCopy: onCopyLink),
+          EditButtons(onEdit: onEdit, onDelete: onDelete),
         ],
       ),
     );
@@ -96,51 +99,19 @@ class _GiftInformation extends StatelessWidget {
 
     return Column(
       children: [
-        _DetailLine(
+        DetailLine(
           icon: Icons.person_outline,
           text: 'Pour ${people?.fullName ?? 'un proche'}',
         ),
-        _DetailLine(icon: Icons.event_outlined, text: occasion.label),
+        DetailLine(icon: Icons.event_outlined, text: occasion.label),
         if (gift.price > 0)
-          _DetailLine(icon: Icons.sell_outlined, text: formatPrice(gift.price)),
+          DetailLine(icon: Icons.sell_outlined, text: formatPrice(gift.price)),
         if (purchaseText != null)
-          _DetailLine(icon: Icons.shopping_bag_outlined, text: purchaseText),
+          DetailLine(icon: Icons.shopping_bag_outlined, text: purchaseText),
         if (description != null)
-          _DetailLine(icon: Icons.notes, text: description),
-        if (link != null) _DetailLine(icon: Icons.link, text: link),
+          DetailLine(icon: Icons.notes, text: description),
+        if (link != null) DetailLine(icon: Icons.link, text: link),
       ],
-    );
-  }
-}
-
-/// One information of the gift, with its icon.
-class _DetailLine extends StatelessWidget {
-  const _DetailLine({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 20, color: theme.colorScheme.onSurfaceVariant),
-          const SizedBox(width: 12),
-          Expanded(
-            child: SelectableText(
-              text,
-              minLines: 1,
-              maxLines: 6,
-              style: theme.textTheme.bodyLarge,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -166,80 +137,6 @@ class _PurchaseButton extends StatelessWidget {
       onPressed: () => onChanged(true),
       icon: const Icon(Icons.check_circle_outline),
       label: const Text('Je l\'ai acheté'),
-    );
-  }
-}
-
-/// Opens or copies the link of the gift.
-class _LinkButtons extends StatelessWidget {
-  const _LinkButtons({required this.onOpen, required this.onCopy});
-
-  final VoidCallback onOpen;
-  final VoidCallback onCopy;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: onOpen,
-              icon: const Icon(Icons.open_in_new),
-              label: const Text('Ouvrir le lien'),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: onCopy,
-              icon: const Icon(Icons.copy),
-              label: const Text('Copier le lien'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Changes or deletes the gift.
-class _EditButtons extends StatelessWidget {
-  const _EditButtons({required this.onEdit, required this.onDelete});
-
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    final errorColor = Theme.of(context).colorScheme.error;
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: onDelete,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: errorColor,
-                side: BorderSide(color: errorColor),
-              ),
-              icon: const Icon(Icons.delete_outline),
-              label: const Text('Supprimer'),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: onEdit,
-              icon: const Icon(Icons.edit_outlined),
-              label: const Text('Modifier'),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

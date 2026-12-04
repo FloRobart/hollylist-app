@@ -3,6 +3,8 @@ import 'package:hollylist_app/ui/core/ui/utils/show_message.dart';
 import 'package:hollylist_app/ui/events/view_models/event_viewmodel.dart';
 import 'package:hollylist_app/ui/gifts/view_models/gift_viewmodel.dart';
 import 'package:hollylist_app/ui/peoples/view_models/people_viewmodel.dart';
+import 'package:hollylist_app/ui/wishes/view_models/wish_viewmodel.dart';
+import 'package:hollylist_app/ui/wishes/view_models/wishlist_share_viewmodel.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,4 +29,6 @@ void retryLoadingUserData(WidgetRef ref) {
   ref.invalidate(peopleViewModelProvider);
   ref.invalidate(giftViewModelProvider);
   ref.invalidate(eventViewModelProvider);
+  ref.invalidate(wishViewModelProvider);
+  ref.invalidate(wishlistShareViewModelProvider);
 }

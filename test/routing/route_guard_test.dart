@@ -7,6 +7,7 @@ const List<String> _applicationPages = [
   AppRoutes.home,
   AppRoutes.peoples,
   AppRoutes.gifts,
+  AppRoutes.wishlist,
   AppRoutes.profile,
   AppRoutes.events,
   '/peoples/3',
@@ -59,6 +60,27 @@ void main() {
           ),
           AppRoutes.home,
         );
+      }
+    });
+
+    test('Lets anyone open a shared wishlist, logged in or not', () {
+      final sharedWishlistPage = AppRoutes.sharedWishlistOf(
+        'q3Xv9dK2pL0sT8wYbN4mZ1cR7eF6gH5jA2uI9oP3kQx',
+      );
+
+      for (final authStatus in AuthStatus.values) {
+        expect(
+          resolveRedirect(authStatus: authStatus, location: sharedWishlistPage),
+          isNull,
+        );
+      }
+    });
+
+    test('Only counts the shared wishlists as public pages', () {
+      expect(isPublicRoute(AppRoutes.sharedWishlistOf('token')), isTrue);
+
+      for (final location in [..._applicationPages, ..._loginPages]) {
+        expect(isPublicRoute(location), isFalse, reason: location);
       }
     });
 

@@ -24,6 +24,11 @@ class AppShell extends StatelessWidget {
       icon: Icons.card_giftcard_outlined,
       selectedIcon: Icons.card_giftcard,
     ),
+    _MainPage(
+      label: 'Ma liste',
+      icon: Icons.favorite_outline,
+      selectedIcon: Icons.favorite,
+    ),
   ];
 
   final StatefulNavigationShell navigationShell;

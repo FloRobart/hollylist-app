@@ -6,6 +6,7 @@ class AppRoutes {
   static const String home = '/';
   static const String peoples = '/peoples';
   static const String gifts = '/gifts';
+  static const String wishlist = '/wishlist';
 
   /* Auth */
   static const String login = '/login';
@@ -22,4 +23,10 @@ class AppRoutes {
   static const String events = '/events';
   static const String eventDetails = '/events/:id';
   static String eventDetailsOf(int eventId) => '/events/$eventId';
+
+  /* Shared wishlists: opened by the relatives with a secret link, without session nor code */
+  static const String sharedWishlistPrefix = '/shared/';
+  static const String sharedWishlist = '$sharedWishlistPrefix:token';
+  static String sharedWishlistOf(String shareToken) =>
+      '$sharedWishlistPrefix$shareToken';
 }
