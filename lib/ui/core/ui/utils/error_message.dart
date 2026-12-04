@@ -19,6 +19,7 @@ const Map<int, String> _messagesByStatusCode = {
   401: 'Votre session a expiré. Reconnectez-vous.',
   403: 'Vous avez atteint le nombre maximal d\'éléments.',
   404: 'Cet élément n\'existe plus. Rechargez la page.',
+  409: 'Cet élément existe déjà. Rechargez la page.',
   429: 'Trop de requêtes. Patientez quelques instants.',
   503: 'Le service est momentanément indisponible. Réessayez plus tard.',
 };

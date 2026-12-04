@@ -1,17 +1,26 @@
-/// Constantes de l'application. Les limites reprennent celles de l'API (hollylist-api), pour
-/// qu'un formulaire refuse ce que l'API refuserait.
+/// Constants of the application. The limits are the ones of the API (hollylist-api), so that a
+/// form refuses what the API would refuse.
 class Constantes {
   /* People */
   static const int maxNameLength = 255;
-  static final DateTime oldestDateOfBirth = DateTime(1900);
+  static const int maxPeopleDescriptionLength = 5000;
+  static const int maxTastes = 50;
+  static const int maxTasteLength = 100;
+  static const int oldestYearOfBirth = 1900;
 
   /* Gifts */
   static const int maxGiftNameLength = 255;
   static const int maxGiftDescriptionLength = 2000;
   static const int maxGiftLinkLength = 2048;
   static const double maxGiftPrice = 9999999999.99;
-  static const int minGiftYear = 1900;
-  static const int maxGiftYear = 2200;
+
+  /* Events */
+  static const int maxEventNameLength = 255;
+  static const int maxEventDescriptionLength = 2000;
+
+  /* Dates chosen in a calendar: purchases and events */
+  static final DateTime oldestDate = DateTime(1900);
+  static final DateTime latestDate = DateTime(2200, 12, 31);
 
   /* Login: the code sent by email by Floraccess, made of capital letters and digits */
   static const int loginCodeLength = 6;
@@ -21,6 +30,14 @@ class Constantes {
   static const int maxPseudoLength = 255;
 
   /* App lock */
-  static const int minAppLockCodeLength = 4;
-  static const int maxAppLockCodeLength = 12;
+  static const int appLockCodeLength = 4;
+
+  /* Time spent out of the application after which the code is asked again */
+  static const Duration appLockDelay = Duration(minutes: 1);
+
+  /* Time spent out of the application after which the data is loaded again */
+  static const Duration refreshDelay = Duration(minutes: 5);
+
+  /* Events announced as close on the home page: the time of the first reminder */
+  static const int closeEventDays = 31;
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Bouton de soumission d'un formulaire, désactivé avec un indicateur pendant l'envoi.
+/// Button that validates a form, disabled while the form is sent, and while [onPressed] is null.
 class SubmitButton extends StatelessWidget {
   const SubmitButton({
     super.key,
@@ -9,7 +9,7 @@ class SubmitButton extends StatelessWidget {
     this.isLoading = false,
   });
 
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final String label;
   final bool isLoading;
 

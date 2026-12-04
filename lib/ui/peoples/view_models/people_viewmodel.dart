@@ -2,6 +2,7 @@ import 'package:hollylist_app/data/services/auth/auth_manager.dart';
 import 'package:hollylist_app/domain/models/peoples/people.dart';
 import 'package:hollylist_app/domain/models/peoples/upsert/people_upsert.dart';
 import 'package:hollylist_app/domain/use_cases/peoples/people_usecase.dart';
+import 'package:hollylist_app/ui/events/view_models/event_viewmodel.dart';
 import 'package:hollylist_app/ui/gifts/view_models/gift_viewmodel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -35,6 +36,7 @@ class PeopleViewModel extends AsyncNotifier<List<People>> {
   Future<People> addPeople(PeopleUpsert people) async {
     final createdPeople = await _useCase.addPeople(people);
     state = AsyncData([..._currentPeoples, createdPeople]);
+    _reloadEvents();
     return createdPeople;
   }
 
@@ -46,6 +48,7 @@ class PeopleViewModel extends AsyncNotifier<List<People>> {
           .map((current) => current.id == id ? updatedPeople : current)
           .toList(),
     );
+    _reloadEvents();
   }
 
   /// Supprime un proche côté serveur, puis le retire de la liste avec ses cadeaux.
@@ -55,5 +58,10 @@ class PeopleViewModel extends AsyncNotifier<List<People>> {
       _currentPeoples.where((people) => people.id != id).toList(),
     );
     ref.read(giftViewModelProvider.notifier).forgetGiftsOf(id);
+    _reloadEvents();
   }
+
+  /// The server finds the events and the dates of each person again: they depend on its date of birth.
+  /// The former events stay on the screen meanwhile.
+  void _reloadEvents() => ref.invalidate(eventViewModelProvider);
 }

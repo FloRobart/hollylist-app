@@ -15,7 +15,10 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$People {
 
- int get id; String get firstName; String? get lastName; DateTime? get dateOfBirth; DateTime get createdAt; DateTime get updatedAt;
+ int get id; String get firstName; String? get lastName; DateTime? get dateOfBirth;/// When false, only the day and the month of [dateOfBirth] are right.
+ bool get isBirthYearKnown; String? get description;/// What the person likes.
+ List<String> get interests;/// What the person does not like.
+ List<String> get dislikes; DateTime get createdAt; DateTime get updatedAt;
 /// Create a copy of People
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +30,20 @@ $PeopleCopyWith<People> get copyWith => _$PeopleCopyWithImpl<People>(this as Peo
 @override
 bool operator ==(Object other) {
   final _this = this as People;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is People&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.lastName, _this.lastName) || other.lastName == _this.lastName)&&(identical(other.dateOfBirth, _this.dateOfBirth) || other.dateOfBirth == _this.dateOfBirth)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is People&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.lastName, _this.lastName) || other.lastName == _this.lastName)&&(identical(other.dateOfBirth, _this.dateOfBirth) || other.dateOfBirth == _this.dateOfBirth)&&(identical(other.isBirthYearKnown, _this.isBirthYearKnown) || other.isBirthYearKnown == _this.isBirthYearKnown)&&(identical(other.description, _this.description) || other.description == _this.description)&&const DeepCollectionEquality().equals(other.interests, _this.interests)&&const DeepCollectionEquality().equals(other.dislikes, _this.dislikes)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 
 @override
 int get hashCode {
   final _this = this as People;
-  return Object.hash(runtimeType,_this.id,_this.firstName,_this.lastName,_this.dateOfBirth,_this.createdAt,_this.updatedAt);
+  return Object.hash(runtimeType,_this.id,_this.firstName,_this.lastName,_this.dateOfBirth,_this.isBirthYearKnown,_this.description,const DeepCollectionEquality().hash(_this.interests),const DeepCollectionEquality().hash(_this.dislikes),_this.createdAt,_this.updatedAt);
 }
 
 @override
 String toString() {
   final _this = this as People;
-  return 'People(id: ${_this.id}, firstName: ${_this.firstName}, lastName: ${_this.lastName}, dateOfBirth: ${_this.dateOfBirth}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
+  return 'People(id: ${_this.id}, firstName: ${_this.firstName}, lastName: ${_this.lastName}, dateOfBirth: ${_this.dateOfBirth}, isBirthYearKnown: ${_this.isBirthYearKnown}, description: ${_this.description}, interests: ${_this.interests}, dislikes: ${_this.dislikes}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -51,7 +54,7 @@ abstract mixin class $PeopleCopyWith<$Res>  {
   factory $PeopleCopyWith(People value, $Res Function(People) _then) = _$PeopleCopyWithImpl;
 @useResult
 $Res call({
- int id, String firstName, String? lastName, DateTime? dateOfBirth, DateTime createdAt, DateTime updatedAt
+ int id, String firstName, String? lastName, DateTime? dateOfBirth, bool isBirthYearKnown, String? description, List<String> interests, List<String> dislikes, DateTime createdAt, DateTime updatedAt
 });
 
 
@@ -68,13 +71,17 @@ class _$PeopleCopyWithImpl<$Res>
 
 /// Create a copy of People
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? firstName = null,Object? lastName = freezed,Object? dateOfBirth = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? firstName = null,Object? lastName = freezed,Object? dateOfBirth = freezed,Object? isBirthYearKnown = null,Object? description = freezed,Object? interests = null,Object? dislikes = null,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(People(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,firstName: null == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
 as String,lastName: freezed == lastName ? _self.lastName : lastName // ignore: cast_nullable_to_non_nullable
 as String?,dateOfBirth: freezed == dateOfBirth ? _self.dateOfBirth : dateOfBirth // ignore: cast_nullable_to_non_nullable
-as DateTime?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,isBirthYearKnown: null == isBirthYearKnown ? _self.isBirthYearKnown : isBirthYearKnown // ignore: cast_nullable_to_non_nullable
+as bool,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,interests: null == interests ? _self.interests : interests // ignore: cast_nullable_to_non_nullable
+as List<String>,dislikes: null == dislikes ? _self.dislikes : dislikes // ignore: cast_nullable_to_non_nullable
+as List<String>,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));
@@ -161,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String firstName,  String? lastName,  DateTime? dateOfBirth,  DateTime createdAt,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String firstName,  String? lastName,  DateTime? dateOfBirth,  bool isBirthYearKnown,  String? description,  List<String> interests,  List<String> dislikes,  DateTime createdAt,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _People() when $default != null:
-return $default(_that.id,_that.firstName,_that.lastName,_that.dateOfBirth,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.firstName,_that.lastName,_that.dateOfBirth,_that.isBirthYearKnown,_that.description,_that.interests,_that.dislikes,_that.createdAt,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -182,10 +189,10 @@ return $default(_that.id,_that.firstName,_that.lastName,_that.dateOfBirth,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String firstName,  String? lastName,  DateTime? dateOfBirth,  DateTime createdAt,  DateTime updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String firstName,  String? lastName,  DateTime? dateOfBirth,  bool isBirthYearKnown,  String? description,  List<String> interests,  List<String> dislikes,  DateTime createdAt,  DateTime updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _People():
-return $default(_that.id,_that.firstName,_that.lastName,_that.dateOfBirth,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.firstName,_that.lastName,_that.dateOfBirth,_that.isBirthYearKnown,_that.description,_that.interests,_that.dislikes,_that.createdAt,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +209,10 @@ return $default(_that.id,_that.firstName,_that.lastName,_that.dateOfBirth,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String firstName,  String? lastName,  DateTime? dateOfBirth,  DateTime createdAt,  DateTime updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String firstName,  String? lastName,  DateTime? dateOfBirth,  bool isBirthYearKnown,  String? description,  List<String> interests,  List<String> dislikes,  DateTime createdAt,  DateTime updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _People() when $default != null:
-return $default(_that.id,_that.firstName,_that.lastName,_that.dateOfBirth,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.firstName,_that.lastName,_that.dateOfBirth,_that.isBirthYearKnown,_that.description,_that.interests,_that.dislikes,_that.createdAt,_that.updatedAt);case _:
   return null;
 
 }
@@ -217,13 +224,34 @@ return $default(_that.id,_that.firstName,_that.lastName,_that.dateOfBirth,_that.
 
 
 class _People extends People {
-  const _People({required this.id, required this.firstName, required this.lastName, required this.dateOfBirth, required this.createdAt, required this.updatedAt}): super._();
+  const _People({required this.id, required this.firstName, required this.lastName, required this.dateOfBirth, required this.isBirthYearKnown, required this.description, required  List<String> interests, required  List<String> dislikes, required this.createdAt, required this.updatedAt}): _interests = interests,_dislikes = dislikes,super._();
   
 
 @override final  int id;
 @override final  String firstName;
 @override final  String? lastName;
 @override final  DateTime? dateOfBirth;
+/// When false, only the day and the month of [dateOfBirth] are right.
+@override final  bool isBirthYearKnown;
+@override final  String? description;
+/// What the person likes.
+ final  List<String> _interests;
+/// What the person likes.
+@override List<String> get interests {
+  if (_interests is EqualUnmodifiableListView) return _interests;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_interests);
+}
+
+/// What the person does not like.
+ final  List<String> _dislikes;
+/// What the person does not like.
+@override List<String> get dislikes {
+  if (_dislikes is EqualUnmodifiableListView) return _dislikes;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_dislikes);
+}
+
 @override final  DateTime createdAt;
 @override final  DateTime updatedAt;
 
@@ -237,18 +265,18 @@ _$PeopleCopyWith<_People> get copyWith => __$PeopleCopyWithImpl<_People>(this, _
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _People&&(identical(other.id, id) || other.id == id)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.dateOfBirth, dateOfBirth) || other.dateOfBirth == dateOfBirth)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _People&&(identical(other.id, id) || other.id == id)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.dateOfBirth, dateOfBirth) || other.dateOfBirth == dateOfBirth)&&(identical(other.isBirthYearKnown, isBirthYearKnown) || other.isBirthYearKnown == isBirthYearKnown)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other.interests, _interests)&&const DeepCollectionEquality().equals(other.dislikes, _dislikes)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,firstName,lastName,dateOfBirth,createdAt,updatedAt);
+    return Object.hash(runtimeType,id,firstName,lastName,dateOfBirth,isBirthYearKnown,description,const DeepCollectionEquality().hash(_interests),const DeepCollectionEquality().hash(_dislikes),createdAt,updatedAt);
 }
 
 @override
 String toString() {
-    return 'People(id: $id, firstName: $firstName, lastName: $lastName, dateOfBirth: $dateOfBirth, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'People(id: $id, firstName: $firstName, lastName: $lastName, dateOfBirth: $dateOfBirth, isBirthYearKnown: $isBirthYearKnown, description: $description, interests: $interests, dislikes: $dislikes, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
@@ -259,7 +287,7 @@ abstract mixin class _$PeopleCopyWith<$Res> implements $PeopleCopyWith<$Res> {
   factory _$PeopleCopyWith(_People value, $Res Function(_People) _then) = __$PeopleCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String firstName, String? lastName, DateTime? dateOfBirth, DateTime createdAt, DateTime updatedAt
+ int id, String firstName, String? lastName, DateTime? dateOfBirth, bool isBirthYearKnown, String? description, List<String> interests, List<String> dislikes, DateTime createdAt, DateTime updatedAt
 });
 
 
@@ -276,13 +304,17 @@ class __$PeopleCopyWithImpl<$Res>
 
 /// Create a copy of People
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? firstName = null,Object? lastName = freezed,Object? dateOfBirth = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? firstName = null,Object? lastName = freezed,Object? dateOfBirth = freezed,Object? isBirthYearKnown = null,Object? description = freezed,Object? interests = null,Object? dislikes = null,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(_People(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,firstName: null == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
 as String,lastName: freezed == lastName ? _self.lastName : lastName // ignore: cast_nullable_to_non_nullable
 as String?,dateOfBirth: freezed == dateOfBirth ? _self.dateOfBirth : dateOfBirth // ignore: cast_nullable_to_non_nullable
-as DateTime?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,isBirthYearKnown: null == isBirthYearKnown ? _self.isBirthYearKnown : isBirthYearKnown // ignore: cast_nullable_to_non_nullable
+as bool,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String?,interests: null == interests ? _self._interests : interests // ignore: cast_nullable_to_non_nullable
+as List<String>,dislikes: null == dislikes ? _self._dislikes : dislikes // ignore: cast_nullable_to_non_nullable
+as List<String>,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));

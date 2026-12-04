@@ -1,7 +1,7 @@
 import 'package:hollylist_app/ui/core/ui/widgets/card_container.dart';
 import 'package:flutter/material.dart';
 
-/// Section du code de l'application : le changer, ou verrouiller tout de suite.
+/// Section of the code of the application: change it, or lock the application now.
 class AppLockSection extends StatelessWidget {
   const AppLockSection({
     super.key,
@@ -25,32 +25,21 @@ class AppLockSection extends StatelessWidget {
           const SizedBox(height: 4),
 
           Text(
-            'Demandé à chaque ouverture, pour que vos proches ne découvrent pas leurs cadeaux.',
+            'Le même sur tous vos appareils. Il est demandé à chaque ouverture, pour que vos proches ne voient pas leurs cadeaux.',
             style: theme.textTheme.bodySmall,
           ),
 
           const SizedBox(height: 8),
 
-          Row(
-            children: [
-              Icon(Icons.pin_outlined, color: theme.colorScheme.primary),
-              const SizedBox(width: 8),
-              TextButton(
-                onPressed: onChangeCode,
-                child: const Text('Changer le code'),
-              ),
-            ],
+          TextButton.icon(
+            onPressed: onChangeCode,
+            icon: const Icon(Icons.pin_outlined),
+            label: const Text('Changer le code'),
           ),
-
-          Row(
-            children: [
-              Icon(Icons.lock_outline, color: theme.colorScheme.primary),
-              const SizedBox(width: 8),
-              TextButton(
-                onPressed: onLockNow,
-                child: const Text('Verrouiller maintenant'),
-              ),
-            ],
+          TextButton.icon(
+            onPressed: onLockNow,
+            icon: const Icon(Icons.lock_outline),
+            label: const Text('Verrouiller maintenant'),
           ),
         ],
       ),

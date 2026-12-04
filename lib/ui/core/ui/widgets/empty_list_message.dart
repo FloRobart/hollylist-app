@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 
-/// Message affiché à la place d'une liste vide, pour expliquer comment la remplir.
+/// Shown instead of an empty list, to explain how to fill it.
 class EmptyListMessage extends StatelessWidget {
   const EmptyListMessage({
     super.key,
     required this.icon,
     required this.message,
+    this.action,
   });
 
   final IconData icon;
   final String message;
+
+  /// The button that fills the list.
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +32,7 @@ class EmptyListMessage extends StatelessWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
+          if (action != null) ...[const SizedBox(height: 16), action!],
         ],
       ),
     );
