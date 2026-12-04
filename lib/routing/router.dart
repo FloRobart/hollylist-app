@@ -11,6 +11,8 @@ import 'package:hollylist_app/ui/home/widgets/home_screen.dart';
 import 'package:hollylist_app/ui/peoples/widgets/people_details_screen.dart';
 import 'package:hollylist_app/ui/peoples/widgets/peoples_screen.dart';
 import 'package:hollylist_app/ui/profile/widgets/profile_screen.dart';
+import 'package:hollylist_app/ui/shared_wishlists/widgets/shared_wishlist_screen.dart';
+import 'package:hollylist_app/ui/wishes/widgets/wishlist_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -56,6 +58,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.eventDetails,
         builder: (_, state) => EventDetailsScreen(eventId: _readId(state)),
       ),
+      GoRoute(
+        path: AppRoutes.sharedWishlist,
+        builder: (_, state) => SharedWishlistScreen(
+          shareToken: state.pathParameters['token'] ?? '',
+        ),
+      ),
     ],
   );
 
@@ -91,6 +99,14 @@ StatefulShellRoute _buildMainRoute() {
           GoRoute(
             path: AppRoutes.gifts,
             builder: (_, _) => const GiftsScreen(),
+          ),
+        ],
+      ),
+      StatefulShellBranch(
+        routes: [
+          GoRoute(
+            path: AppRoutes.wishlist,
+            builder: (_, _) => const WishlistScreen(),
           ),
         ],
       ),

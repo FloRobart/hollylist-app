@@ -1,7 +1,8 @@
 import 'package:hollylist_app/domain/models/gifts/gift.dart';
 import 'package:hollylist_app/domain/models/gifts/upsert/gift_upsert.dart';
-import 'package:hollylist_app/ui/core/ui/utils/error_message.dart';
 import 'package:hollylist_app/ui/core/ui/utils/french_text.dart';
+import 'package:hollylist_app/ui/core/ui/utils/link_actions.dart';
+import 'package:hollylist_app/ui/core/ui/utils/run_with_message.dart';
 import 'package:hollylist_app/ui/core/ui/utils/show_message.dart';
 import 'package:hollylist_app/ui/core/ui/widgets/confirm_dialog.dart';
 import 'package:hollylist_app/ui/core/ui/widgets/form_sheet.dart';
@@ -9,14 +10,11 @@ import 'package:hollylist_app/ui/core/view_models/user_data.dart';
 import 'package:hollylist_app/ui/gifts/view_models/gift_occasion.dart';
 import 'package:hollylist_app/ui/gifts/view_models/gift_stage.dart';
 import 'package:hollylist_app/ui/gifts/view_models/gift_viewmodel.dart';
-import 'package:hollylist_app/ui/gifts/view_models/web_link.dart';
 import 'package:hollylist_app/ui/gifts/widgets/choose_gift_sheet.dart';
 import 'package:hollylist_app/ui/gifts/widgets/gift_details.dart';
 import 'package:hollylist_app/ui/gifts/widgets/gift_form.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Actions of the user on the gifts: forms, details, confirmations and messages.
 class GiftAction {
@@ -51,9 +49,10 @@ class GiftAction {
         initialOccasion: occasion,
       ),
     );
-    if (giftUpsert == null) return;
+    if (giftUpsert == null || !context.mounted) return;
 
-    await _run(
+    await runWithMessage(
+      context,
       () => viewModel.addGift(giftUpsert),
       message: '${quote(giftUpsert.name)} a été ajouté.',
     );
@@ -75,8 +74,8 @@ class GiftAction {
         occasionLabel: occasion.label,
         ideas: ideas,
         onIdeaChosen: (idea) =>
-            _closeThen(sheetContext, () => _giveIdeaFor(idea, occasion)),
-        onNewGift: () => _closeThen(
+            closeSheetThen(sheetContext, () => _giveIdeaFor(idea, occasion)),
+        onNewGift: () => closeSheetThen(
           sheetContext,
           () => openCreateForm(peopleId: peopleId, occasion: occasion),
         ),
@@ -93,7 +92,8 @@ class GiftAction {
       year: occasion.year,
     );
 
-    return _run(
+    return runWithMessage(
+      context,
       () => viewModel.editGift(idea.id, chosenGift),
       message: '${quote(idea.name)} est choisi pour ${occasion.label}.',
       onCancel: () => viewModel.editGift(idea.id, formerGift),
@@ -104,7 +104,8 @@ class GiftAction {
   Future<void> addIdea(String name, {required int peopleId}) {
     final viewModel = _viewModel;
 
-    return _run(
+    return runWithMessage(
+      context,
       () => viewModel.addGift(GiftUpsert.idea(name: name, peopleId: peopleId)),
       message: 'Idée notée.',
     );
@@ -117,12 +118,15 @@ class GiftAction {
       (sheetContext) => GiftDetails(
         gift: gift,
         userData: userData,
-        onPurchasedChanged: (isPurchased) =>
-            _closeThen(sheetContext, () => markAsPurchased(gift, isPurchased)),
+        onPurchasedChanged: (isPurchased) => closeSheetThen(
+          sheetContext,
+          () => markAsPurchased(gift, isPurchased),
+        ),
         onOpenLink: () => openLink(gift),
-        onCopyLink: () => copyLink(gift),
-        onEdit: () => _closeThen(sheetContext, () => openEditForm(gift)),
-        onDelete: () => _closeThen(sheetContext, () => confirmAndDelete(gift)),
+        onCopyLink: () => copyGiftLink(gift),
+        onEdit: () => closeSheetThen(sheetContext, () => openEditForm(gift)),
+        onDelete: () =>
+            closeSheetThen(sheetContext, () => confirmAndDelete(gift)),
       ),
     );
   }
@@ -134,9 +138,10 @@ class GiftAction {
       context,
       GiftForm(userData: userData, initialGift: gift),
     );
-    if (giftUpsert == null) return;
+    if (giftUpsert == null || !context.mounted) return;
 
-    await _run(
+    await runWithMessage(
+      context,
       () => viewModel.editGift(gift.id, giftUpsert),
       message: 'Modifications enregistrées.',
     );
@@ -150,7 +155,8 @@ class GiftAction {
       purchaseDate: isPurchased ? userData.today : null,
     );
 
-    return _run(
+    return runWithMessage(
+      context,
       () => viewModel.editGift(gift.id, giftUpsert),
       message: isPurchased
           ? '${quote(gift.name)} est acheté.'
@@ -167,9 +173,10 @@ class GiftAction {
       title: 'Supprimer ce cadeau ?',
       message: '${quote(gift.name)} sera supprimé.',
     );
-    if (!isConfirmed) return;
+    if (!isConfirmed || !context.mounted) return;
 
-    await _run(
+    await runWithMessage(
+      context,
       () => viewModel.deleteGift(gift.id),
       message: '${quote(gift.name)} a été supprimé.',
       onCancel: () => viewModel.addGift(GiftUpsert.fromGift(gift)),
@@ -177,50 +184,15 @@ class GiftAction {
   }
 
   /// Opens the link of a gift in the browser.
-  Future<void> openLink(Gift gift) async {
-    final webLink = parseWebLink(gift.link ?? '');
-    final isOpened =
-        webLink != null &&
-        await launchUrl(webLink, mode: LaunchMode.externalApplication);
-    if (isOpened || !context.mounted) return;
-
-    showMessage(context, 'Impossible d\'ouvrir ce lien.');
+  Future<void> openLink(Gift gift) {
+    return openWebLink(context, gift.link ?? '');
   }
 
   /// Copies the link of a gift.
-  Future<void> copyLink(Gift gift) async {
+  Future<void> copyGiftLink(Gift gift) async {
     final link = gift.link;
     if (link == null) return;
 
-    await Clipboard.setData(ClipboardData(text: link));
-    if (!context.mounted) return;
-    showMessage(context, 'Lien copié.');
-  }
-
-  void _closeThen(BuildContext sheetContext, VoidCallback action) {
-    Navigator.of(sheetContext).pop();
-    action();
-  }
-
-  /// Runs an action on the server, then tells the user how it went.
-  Future<void> _run(
-    Future<Object?> Function() action, {
-    required String message,
-    Future<Object?> Function()? onCancel,
-  }) async {
-    try {
-      await action();
-      if (!context.mounted) return;
-      showMessage(
-        context,
-        message,
-        action: onCancel == null
-            ? null
-            : SnackBarAction(label: 'Annuler', onPressed: onCancel),
-      );
-    } catch (error) {
-      if (!context.mounted) return;
-      showMessage(context, describeError(error));
-    }
+    await copyLink(context, link);
   }
 }

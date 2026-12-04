@@ -15,6 +15,10 @@ class SharedPreferencesKeys {
   static const String areRemindersEnabled = 'are_reminders_enabled';
   static const String isRemindersCardHidden = 'is_reminders_card_hidden';
 
+  /* Shared wishlists: the keys of the reservations made from this device, the only ones it can
+     cancel. Kept after a logout: they belong to whoever reserved, not to a session. */
+  static const String reservationKeys = 'reservation_keys';
+
   /* Keys of the former versions of the application. Some of them were sensitive: the code of the
      application lock, stored in clear text then as a hash, and a copy of every person and gift. */
   static const List<String> legacyKeys = [

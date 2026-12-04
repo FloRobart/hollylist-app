@@ -8,6 +8,7 @@ Elle fonctionne sur le web (image Docker servie par nginx) et sur Android. Les d
 
 - [Fonctionnement](#fonctionnement)
   - [Les pages](#les-pages)
+  - [La liste d'envies](#la-liste-denvies)
   - [Le code](#le-code)
   - [Les rappels](#les-rappels)
   - [Simple à utiliser](#simple-à-utiliser)
@@ -20,7 +21,7 @@ Elle fonctionne sur le web (image Docker servie par nginx) et sur Android. Les d
 # Fonctionnement
 
 - **Connexion sans mot de passe** : l'utilisateur entre son email, reçoit un code de 6 caractères (lettres majuscules et chiffres), puis le saisit. Floraccess crée le compte s'il n'existe pas : connexion et inscription ne font qu'un.
-- **Rien n'est gardé sur l'appareil**, à part le JWT, l'email de connexion, le thème et le choix des rappels : les listes restent sur le serveur. Au démarrage, l'application supprime ce que les anciennes versions laissaient dans le stockage (le code, en clair ou haché, et une copie de tous les cadeaux).
+- **Rien n'est gardé sur l'appareil**, à part le JWT, l'email de connexion, le thème, le choix des rappels et les clés des réservations faites depuis une liste partagée : les listes restent sur le serveur. Au démarrage, l'application supprime ce que les anciennes versions laissaient dans le stockage (le code, en clair ou haché, et une copie de tous les cadeaux).
 - **Session refusée par le serveur** (expirée, ou « déconnexion de tous les appareils ») : l'application revient d'elle-même à l'écran de connexion.
 
 ## Les pages
@@ -30,8 +31,10 @@ Elle fonctionne sur le web (image Docker servie par nginx) et sur Android. Les d
 | À venir | Les prochains événements : quand, pour qui, si le cadeau est trouvé ou acheté, et quoi faire ensuite |
 | Proches | Chaque proche avec son prochain événement, s'il a un cadeau pour cet événement, et ses idées |
 | Cadeaux | La liste de courses, les idées, ce qui est acheté et ce qui est offert, avec les prix |
+| Ma liste | Les envies de l'utilisateur, et le lien qui les partage avec ses proches |
 | Fiche d'un proche | Ses événements, sa description, ses goûts, ses idées et tous ses cadeaux |
 | Fiche d'un événement | Le cadeau de chaque proche et le budget, année par année |
+| Liste partagée | Ouverte par un proche avec le lien, **sans compte ni code** : les envies, et « Je l'offre » pour en réserver une |
 
 Un cadeau passe par quatre étapes, que l'application trouve elle-même :
 
@@ -43,6 +46,15 @@ Un cadeau passe par quatre étapes, que l'application trouve elle-même :
 | Offert | L'événement est passé |
 
 Les dates des événements sont toutes calculées par l'API, pour que chaque appareil dise la même chose.
+
+## La liste d'envies
+
+L'utilisateur note ce qui lui ferait plaisir, puis crée un **lien secret** à envoyer à ses proches (`<APP_URL>/#/shared/<jeton>`). Le jeton est après le `#` : le navigateur ne l'envoie jamais à nginx, il reste hors de ses journaux.
+
+- **Un proche n'a besoin ni de compte ni du code.** `route_guard.dart` laisse passer la page, et `AppLockGate` ne la cache pas : elle ne montre rien de privé.
+- **« Je l'offre »** réserve une envie, avec un prénom facultatif. Les autres proches voient qu'elle est prise. La clé de la réservation reste sur l'appareil du proche : lui seul peut l'annuler, depuis cet appareil.
+- **La surprise est gardée.** L'utilisateur ne voit jamais les réservations, même en ouvrant son propre lien (« Voir comme un proche ») : la page le reconnaît et les cache, sans changer l'ordre des envies.
+- **« Nouveau lien »** remplace le lien : l'ancien ne fonctionne plus. **« Arrêter le partage »** le supprime. Dans les deux cas, les envies et les réservations sont gardées.
 
 ## Le code
 
@@ -109,6 +121,7 @@ Variables supportées :
 - `APP_NAME`
 - `AUTH_URL` : l'API de Floraccess
 - `DATA_URL` : `hollylist-api`
+- `APP_URL` : l'adresse publique de l'application web, au début des liens de partage. Indispensable sur Android ; sur le web, l'adresse de la page sert si elle est absente
 - `LOCALIZATION`
 
 ⚠️ Le `.env` est servi par nginx à tous les visiteurs : il ne doit jamais contenir de secret.
