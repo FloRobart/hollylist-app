@@ -8,13 +8,22 @@ import 'package:go_router/go_router.dart';
 
 /// Header of a page: its title and the way back, or the logo of the application on the main pages.
 class Header extends ConsumerWidget implements PreferredSizeWidget {
-  const Header({super.key, this.title, this.actions = const []});
+  const Header({
+    super.key,
+    this.title,
+    this.actions = const [],
+    this.isPublicPage = false,
+  });
 
   /// The title of the page, null on the main pages.
   final String? title;
 
   /// The actions of the page, before the ones of the application.
   final List<Widget> actions;
+
+  /// Whether anyone can open the page, without session: the actions of the session
+  /// (lock, profile) would mean nothing there.
+  final bool isPublicPage;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -49,13 +58,14 @@ class Header extends ConsumerWidget implements PreferredSizeWidget {
         ...actions,
 
         /* Locks the application, before lending the device for example */
-        IconButton(
-          onPressed: () => ref.read(appLockUseCaseProvider).lock(),
-          tooltip: 'Verrouiller HollyList',
-          icon: const Icon(Icons.lock_outline),
-        ),
+        if (!isPublicPage)
+          IconButton(
+            onPressed: () => ref.read(appLockUseCaseProvider).lock(),
+            tooltip: 'Verrouiller HollyList',
+            icon: const Icon(Icons.lock_outline),
+          ),
 
-        if (pageTitle == null)
+        if (pageTitle == null && !isPublicPage)
           IconButton(
             onPressed: () => context.push(AppRoutes.profile),
             tooltip: 'Mon profil et mes réglages',

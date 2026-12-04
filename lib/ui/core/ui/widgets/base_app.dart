@@ -10,6 +10,7 @@ class BaseApp extends StatelessWidget {
     this.title,
     this.actions = const [],
     this.floatingActionButton,
+    this.isPublicPage = false,
   });
 
   /* On a large screen, the lines would be too long to read */
@@ -25,10 +26,17 @@ class BaseApp extends StatelessWidget {
   final Future<void> Function() onRefresh;
   final Widget? floatingActionButton;
 
+  /// Whether anyone can open the page, without session (see [Header.isPublicPage]).
+  final bool isPublicPage;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: Header(title: title, actions: actions),
+      appBar: Header(
+        title: title,
+        actions: actions,
+        isPublicPage: isPublicPage,
+      ),
 
       body: RefreshIndicator(
         onRefresh: onRefresh,

@@ -1,5 +1,5 @@
 import 'package:hollylist_app/config/assets.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -9,6 +9,7 @@ abstract class CompiledAppConfig {
   static const String fallbackAuthUrl = 'http://localhost:26001';
   static const String fallbackDataUrl = 'http://localhost:26005';
   static const String fallbackLocalization = 'fr_FR';
+  static const String fallbackAppUrl = 'http://localhost:26006';
 
   static const String appName = String.fromEnvironment(
     'APP_NAME',
@@ -26,6 +27,9 @@ abstract class CompiledAppConfig {
     'LOCALIZATION',
     defaultValue: fallbackLocalization,
   );
+
+  /// Empty when not given: on the web, the address of the page is then used.
+  static const String appUrl = String.fromEnvironment('APP_URL');
 }
 
 /// Configuration globale de l'application, chargée à partir du fichier .env.
@@ -34,6 +38,9 @@ class AppConfig {
   static late final String dataUrl;
   static late final String authUrl;
   static late final String localization;
+
+  /// Public address of the web application, at the beginning of the links sent to the relatives.
+  static late final String appUrl;
   static String appVersion = 'Inconnu';
   static late final String currency;
 
@@ -65,6 +72,16 @@ class AppConfig {
       overrides: overrides,
     );
 
+    appUrl = _removeTrailingSlash(
+      _resolveConfigValue(
+        key: 'APP_URL',
+        compileTimeValue: CompiledAppConfig.appUrl.isEmpty
+            ? _defaultAppUrl()
+            : CompiledAppConfig.appUrl,
+        overrides: overrides,
+      ),
+    );
+
     currency = localization.contains('fr') ? '€' : '\$';
 
     try {
@@ -89,6 +106,19 @@ class AppConfig {
     }
 
     return overrides;
+  }
+
+  /// The address of the web application when none is configured. On the web, the page is served by
+  /// the application itself: its address is always the right one.
+  static String _defaultAppUrl() {
+    if (kIsWeb) return Uri.base.origin;
+
+    return CompiledAppConfig.fallbackAppUrl;
+  }
+
+  /// Removes the "/" at the end of an address, so that a path can be added after it.
+  static String _removeTrailingSlash(String url) {
+    return url.endsWith('/') ? url.substring(0, url.length - 1) : url;
   }
 
   /// Résout la valeur de configuration finale en respectant l'ordre de priorité.
