@@ -1,3 +1,4 @@
+import 'package:hollylist_app/config/app_config.dart';
 import 'package:hollylist_app/data/repositories/shared_wishlists/shared_wishlist_repository.dart';
 import 'package:hollylist_app/data/repositories/wishlist_share/wishlist_share_repository.dart';
 import 'package:hollylist_app/data/services/auth/auth_manager.dart';
@@ -111,7 +112,31 @@ Future<void> pumpBody(
 }
 
 void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await AppConfig.load();
+  });
+
   group('SharedWishlistBody', () {
+    testWidgets('Invites a relative to create its own list', (tester) async {
+      await pumpBody(tester, authStatus: AuthStatus.unauthenticated);
+
+      expect(find.textContaining('partager votre liste'), findsOneWidget);
+      expect(find.textContaining('Créer ma liste'), findsOneWidget);
+    });
+
+    testWidgets('Does not invite the owner, who already has its list', (
+      tester,
+    ) async {
+      await pumpBody(
+        tester,
+        authStatus: AuthStatus.authenticated,
+        ownShareToken: _shareToken,
+      );
+
+      expect(find.textContaining('Créer ma liste'), findsNothing);
+    });
+
     testWidgets(
       'Shows a relative the free wishes first, and who reserved the others',
       (tester) async {

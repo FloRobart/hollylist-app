@@ -8,6 +8,7 @@ import 'package:hollylist_app/ui/core/ui/widgets/loading_widget.dart';
 import 'package:hollylist_app/ui/shared_wishlists/view_models/shared_wishlist_action.dart';
 import 'package:hollylist_app/ui/shared_wishlists/view_models/shared_wishlist_errors.dart';
 import 'package:hollylist_app/ui/shared_wishlists/view_models/shared_wishlist_viewmodel.dart';
+import 'package:hollylist_app/ui/shared_wishlists/widgets/hollylist_invitation.dart';
 import 'package:hollylist_app/ui/shared_wishlists/widgets/shared_wish_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -120,6 +121,9 @@ class _SharedWishlistContent extends StatelessWidget {
                 onOpenLink: () => sharedWishlistAction.openLink(wish),
               ),
             ),
+
+          /* The owner already has its list */
+          if (!isOwnWishlist) const HollyListInvitation(),
         ],
       ),
     );
