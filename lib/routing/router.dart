@@ -12,7 +12,8 @@ import 'package:hollylist_app/ui/peoples/widgets/people_details_screen.dart';
 import 'package:hollylist_app/ui/peoples/widgets/peoples_screen.dart';
 import 'package:hollylist_app/ui/profile/widgets/profile_screen.dart';
 import 'package:hollylist_app/ui/shared_wishlists/widgets/shared_wishlist_screen.dart';
-import 'package:hollylist_app/ui/wishes/widgets/wishlist_screen.dart';
+import 'package:hollylist_app/ui/wishes/widgets/wishlist_details_screen.dart';
+import 'package:hollylist_app/ui/wishes/widgets/wishlists_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -57,6 +58,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.eventDetails,
         builder: (_, state) => EventDetailsScreen(eventId: _readId(state)),
+      ),
+      GoRoute(
+        path: AppRoutes.wishlistDetails,
+        builder: (_, state) =>
+            WishlistDetailsScreen(wishlistId: _readId(state)),
       ),
       GoRoute(
         path: AppRoutes.sharedWishlist,
@@ -105,8 +111,8 @@ StatefulShellRoute _buildMainRoute() {
       StatefulShellBranch(
         routes: [
           GoRoute(
-            path: AppRoutes.wishlist,
-            builder: (_, _) => const WishlistScreen(),
+            path: AppRoutes.wishlists,
+            builder: (_, _) => const WishlistsScreen(),
           ),
         ],
       ),

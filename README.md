@@ -8,7 +8,7 @@ Elle fonctionne sur le web (image Docker servie par nginx) et sur Android. Les d
 
 - [Fonctionnement](#fonctionnement)
   - [Les pages](#les-pages)
-  - [La liste d'envies](#la-liste-denvies)
+  - [Les listes d'envies](#les-listes-denvies)
   - [Le code](#le-code)
   - [Les rappels](#les-rappels)
   - [Simple à utiliser](#simple-à-utiliser)
@@ -31,7 +31,8 @@ Elle fonctionne sur le web (image Docker servie par nginx) et sur Android. Les d
 | À venir | Les prochains événements : quand, pour qui, si le cadeau est trouvé ou acheté, et quoi faire ensuite |
 | Proches | Chaque proche avec son prochain événement, s'il a un cadeau pour cet événement, et ses idées |
 | Cadeaux | La liste de courses, les idées, ce qui est acheté et ce qui est offert, avec les prix |
-| Ma liste | Les envies de l'utilisateur, et le lien qui les partage avec ses proches |
+| Mes listes | Les listes d'envies de l'utilisateur : celles à venir, celle de toute l'année, puis les passées |
+| Fiche d'une liste | Son occasion, le lien qui la partage avec les proches, et ses envies |
 | Fiche d'un proche | Ses événements, sa description, ses goûts, ses idées et tous ses cadeaux |
 | Fiche d'un événement | Le cadeau de chaque proche et le budget, année par année |
 | Liste partagée | Ouverte par un proche avec le lien, **sans compte ni code** : les envies, et « Je l'offre » pour en réserver une |
@@ -47,9 +48,14 @@ Un cadeau passe par quatre étapes, que l'application trouve elle-même :
 
 Les dates des événements sont toutes calculées par l'API, pour que chaque appareil dise la même chose.
 
-## La liste d'envies
+## Les listes d'envies
 
-L'utilisateur note ce qui lui ferait plaisir, puis crée un **lien secret** à envoyer à ses proches (`<APP_URL>/#/shared/<jeton>`). Le jeton est après le `#` : le navigateur ne l'envoie jamais à nginx, il reste hors de ses journaux.
+L'utilisateur crée **une liste par occasion** : Noël 2026, sa crémaillère 2026, son anniversaire… ou une liste pour **toute l'année**, sans occasion. L'occasion reprend les types des événements, avec une année. La date de Noël, de Pâques et des autres fêtes du calendrier est calculée par l'API ; pour les autres, l'utilisateur la choisit s'il la connaît.
+
+Dans chaque liste, il note ce qui lui ferait plaisir, puis crée un **lien secret** à envoyer à ses proches (`<APP_URL>/#/shared/<jeton>`). Chaque liste a son propre lien. Le jeton est après le `#` : le navigateur ne l'envoie jamais à nginx, il reste hors de ses journaux.
+
+- **L'année suivante, il suffit de changer d'année.** Une fois l'occasion passée, sa fiche propose « Passer à Noël 2027 » : les envies et le lien sont gardés, les **réservations des proches sont effacées** (les cadeaux ont été offerts). L'application prévient avant, car l'utilisateur ne sait pas ce qui était réservé.
+- **Le lien peut expirer**, si l'utilisateur le veut : il choisit son dernier jour à la création, ou plus tard (« Modifier »). L'application propose le lendemain de l'occasion. Un lien expiré ne s'ouvre plus, comme un lien supprimé ; « Prolonger le lien » le fait remarcher, sans avoir à le renvoyer.
 
 - **Un proche n'a besoin ni de compte ni du code.** `route_guard.dart` laisse passer la page, et `AppLockGate` ne la cache pas : elle ne montre rien de privé.
 - **« Je l'offre »** réserve une envie, avec un prénom facultatif. Les autres proches voient qu'elle est prise. La clé de la réservation reste sur l'appareil du proche : lui seul peut l'annuler, depuis cet appareil.

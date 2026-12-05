@@ -2,7 +2,7 @@ import 'package:hollylist_app/data/services/auth/auth_manager.dart';
 import 'package:hollylist_app/domain/models/shared_wishlists/shared_wish.dart';
 import 'package:hollylist_app/domain/models/shared_wishlists/shared_wishlist.dart';
 import 'package:hollylist_app/domain/use_cases/shared_wishlists/shared_wishlist_usecase.dart';
-import 'package:hollylist_app/ui/wishes/view_models/wishlist_share_viewmodel.dart';
+import 'package:hollylist_app/ui/wishes/view_models/wishlist_viewmodel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Provides the wishlist shared with a secret link, from the token of the link.
@@ -59,8 +59,8 @@ class SharedWishlistViewModel extends AsyncNotifier<SharedWishlist> {
   }
 }
 
-/// Whether the shared wishlist is the one of the logged in user, who must never see the reservations
-/// of its relatives. Loading as long as the session, or the link of the user, is not known: the
+/// Whether the shared wishlist is one of the logged in user, who must never see the reservations
+/// of its relatives. Loading as long as the session, or the links of the user, are not known: the
 /// reservations must not appear, even for a moment.
 final isOwnWishlistProvider = Provider.autoDispose
     .family<AsyncValue<bool>, String>((ref, shareToken) {
@@ -70,10 +70,13 @@ final isOwnWishlistProvider = Provider.autoDispose
         return const AsyncData(false);
       }
 
-      final ownShareTokenAsync = ref.watch(wishlistShareViewModelProvider);
-      if (!ownShareTokenAsync.hasValue && ownShareTokenAsync.isLoading) {
+      final ownWishlistsAsync = ref.watch(wishlistViewModelProvider);
+      if (!ownWishlistsAsync.hasValue && ownWishlistsAsync.isLoading) {
         return const AsyncLoading();
       }
 
-      return AsyncData(ownShareTokenAsync.value == shareToken);
+      final ownWishlists = ownWishlistsAsync.value ?? [];
+      return AsyncData(
+        ownWishlists.any((wishlist) => wishlist.shareToken == shareToken),
+      );
     });

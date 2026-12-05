@@ -9,6 +9,10 @@ part 'shared_wishlist_dto.g.dart';
 abstract class SharedWishlistDto with _$SharedWishlistDto {
   const factory SharedWishlistDto({
     @JsonKey(name: 'owner_name') required String ownerName,
+    @JsonKey(name: 'wishlist_name') required String? wishlistName,
+    @JsonKey(name: 'occasion_type') required String? occasionType,
+    @JsonKey(name: 'occasion_year') required int? occasionYear,
+    @JsonKey(name: 'occasion_date') required String? occasionDate,
     required List<SharedWishDto> wishes,
   }) = _SharedWishlistDto;
 

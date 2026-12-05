@@ -11,6 +11,9 @@ abstract class WishUpsertDto with _$WishUpsertDto {
     @JsonKey(name: 'wish_description') required String? description,
     required double price,
     required String? link,
+
+    /// The wishlist of a new wish. Not sent for a change: a wish never moves to another wishlist.
+    @JsonKey(name: 'wishlist_id', includeIfNull: false) int? wishlistId,
   }) = _WishUpsertDto;
 
   factory WishUpsertDto.fromJson(Map<String, dynamic> json) =>

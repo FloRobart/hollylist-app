@@ -1,4 +1,5 @@
 import 'package:hollylist_app/domain/models/events/event_type.dart';
+import 'package:hollylist_app/ui/core/ui/widgets/icon_avatar.dart';
 import 'package:flutter/material.dart';
 
 extension EventTypeIcon on EventType {
@@ -36,13 +37,6 @@ class EventTypeAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return CircleAvatar(
-      radius: radius,
-      backgroundColor: colorScheme.primaryContainer,
-      foregroundColor: colorScheme.onPrimaryContainer,
-      child: Icon(type.icon, size: radius * 1.1),
-    );
+    return IconAvatar(icon: type.icon, radius: radius);
   }
 }

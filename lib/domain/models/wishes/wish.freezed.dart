@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Wish {
 
- int get id; String get name; String? get description; double get price; String? get link; DateTime get createdAt; DateTime get updatedAt;
+ int get id; String get name; String? get description; double get price; String? get link; int get wishlistId; DateTime get createdAt; DateTime get updatedAt;
 /// Create a copy of Wish
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $WishCopyWith<Wish> get copyWith => _$WishCopyWithImpl<Wish>(this as Wish, _$ide
 @override
 bool operator ==(Object other) {
   final _this = this as Wish;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Wish&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.link, _this.link) || other.link == _this.link)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Wish&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.link, _this.link) || other.link == _this.link)&&(identical(other.wishlistId, _this.wishlistId) || other.wishlistId == _this.wishlistId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Wish;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.description,_this.price,_this.link,_this.createdAt,_this.updatedAt);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.description,_this.price,_this.link,_this.wishlistId,_this.createdAt,_this.updatedAt);
 }
 
 @override
 String toString() {
   final _this = this as Wish;
-  return 'Wish(id: ${_this.id}, name: ${_this.name}, description: ${_this.description}, price: ${_this.price}, link: ${_this.link}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
+  return 'Wish(id: ${_this.id}, name: ${_this.name}, description: ${_this.description}, price: ${_this.price}, link: ${_this.link}, wishlistId: ${_this.wishlistId}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $WishCopyWith<$Res>  {
   factory $WishCopyWith(Wish value, $Res Function(Wish) _then) = _$WishCopyWithImpl;
 @useResult
 $Res call({
- int id, String name, String? description, double price, String? link, DateTime createdAt, DateTime updatedAt
+ int id, String name, String? description, double price, String? link, int wishlistId, DateTime createdAt, DateTime updatedAt
 });
 
 
@@ -68,14 +68,15 @@ class _$WishCopyWithImpl<$Res>
 
 /// Create a copy of Wish
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? price = null,Object? link = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? price = null,Object? link = freezed,Object? wishlistId = null,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(Wish(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as double,link: freezed == link ? _self.link : link // ignore: cast_nullable_to_non_nullable
-as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String?,wishlistId: null == wishlistId ? _self.wishlistId : wishlistId // ignore: cast_nullable_to_non_nullable
+as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));
@@ -162,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  String? description,  double price,  String? link,  DateTime createdAt,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  String? description,  double price,  String? link,  int wishlistId,  DateTime createdAt,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Wish() when $default != null:
-return $default(_that.id,_that.name,_that.description,_that.price,_that.link,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.name,_that.description,_that.price,_that.link,_that.wishlistId,_that.createdAt,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -183,10 +184,10 @@ return $default(_that.id,_that.name,_that.description,_that.price,_that.link,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  String? description,  double price,  String? link,  DateTime createdAt,  DateTime updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  String? description,  double price,  String? link,  int wishlistId,  DateTime createdAt,  DateTime updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _Wish():
-return $default(_that.id,_that.name,_that.description,_that.price,_that.link,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.name,_that.description,_that.price,_that.link,_that.wishlistId,_that.createdAt,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +204,10 @@ return $default(_that.id,_that.name,_that.description,_that.price,_that.link,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  String? description,  double price,  String? link,  DateTime createdAt,  DateTime updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  String? description,  double price,  String? link,  int wishlistId,  DateTime createdAt,  DateTime updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _Wish() when $default != null:
-return $default(_that.id,_that.name,_that.description,_that.price,_that.link,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.name,_that.description,_that.price,_that.link,_that.wishlistId,_that.createdAt,_that.updatedAt);case _:
   return null;
 
 }
@@ -218,7 +219,7 @@ return $default(_that.id,_that.name,_that.description,_that.price,_that.link,_th
 
 
 class _Wish implements Wish {
-  const _Wish({required this.id, required this.name, required this.description, required this.price, required this.link, required this.createdAt, required this.updatedAt});
+  const _Wish({required this.id, required this.name, required this.description, required this.price, required this.link, required this.wishlistId, required this.createdAt, required this.updatedAt});
   
 
 @override final  int id;
@@ -226,6 +227,7 @@ class _Wish implements Wish {
 @override final  String? description;
 @override final  double price;
 @override final  String? link;
+@override final  int wishlistId;
 @override final  DateTime createdAt;
 @override final  DateTime updatedAt;
 
@@ -239,18 +241,18 @@ _$WishCopyWith<_Wish> get copyWith => __$WishCopyWithImpl<_Wish>(this, _$identit
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Wish&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.price, price) || other.price == price)&&(identical(other.link, link) || other.link == link)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Wish&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.price, price) || other.price == price)&&(identical(other.link, link) || other.link == link)&&(identical(other.wishlistId, wishlistId) || other.wishlistId == wishlistId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,description,price,link,createdAt,updatedAt);
+    return Object.hash(runtimeType,id,name,description,price,link,wishlistId,createdAt,updatedAt);
 }
 
 @override
 String toString() {
-    return 'Wish(id: $id, name: $name, description: $description, price: $price, link: $link, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'Wish(id: $id, name: $name, description: $description, price: $price, link: $link, wishlistId: $wishlistId, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
@@ -261,7 +263,7 @@ abstract mixin class _$WishCopyWith<$Res> implements $WishCopyWith<$Res> {
   factory _$WishCopyWith(_Wish value, $Res Function(_Wish) _then) = __$WishCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String name, String? description, double price, String? link, DateTime createdAt, DateTime updatedAt
+ int id, String name, String? description, double price, String? link, int wishlistId, DateTime createdAt, DateTime updatedAt
 });
 
 
@@ -278,14 +280,15 @@ class __$WishCopyWithImpl<$Res>
 
 /// Create a copy of Wish
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? price = null,Object? link = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = freezed,Object? price = null,Object? link = freezed,Object? wishlistId = null,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(_Wish(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as double,link: freezed == link ? _self.link : link // ignore: cast_nullable_to_non_nullable
-as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String?,wishlistId: null == wishlistId ? _self.wishlistId : wishlistId // ignore: cast_nullable_to_non_nullable
+as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));
