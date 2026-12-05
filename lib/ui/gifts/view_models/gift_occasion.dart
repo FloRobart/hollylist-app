@@ -20,6 +20,17 @@ class GiftOccasion {
     );
   }
 
+  /// The next occasion of an event for a person, such as an event just created for a gift.
+  /// An event that happens once keeps its own date, even when it is over: a gift already given
+  /// can be noted too.
+  factory GiftOccasion.nextOf(Event event, int peopleId) {
+    final occasionDate = event.isYearly
+        ? event.nextDateOf(peopleId) ?? event.nextDate
+        : event.date;
+
+    return GiftOccasion(event: event, year: occasionDate?.year);
+  }
+
   /// No event nor year: only an idea, noted for later.
   static const GiftOccasion idea = GiftOccasion();
 

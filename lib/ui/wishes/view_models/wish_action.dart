@@ -1,20 +1,17 @@
 import 'package:hollylist_app/domain/models/wishes/upsert/wish_upsert.dart';
 import 'package:hollylist_app/domain/models/wishes/wish.dart';
-import 'package:hollylist_app/ui/core/ui/utils/error_message.dart';
 import 'package:hollylist_app/ui/core/ui/utils/french_text.dart';
 import 'package:hollylist_app/ui/core/ui/utils/link_actions.dart';
 import 'package:hollylist_app/ui/core/ui/utils/run_with_message.dart';
-import 'package:hollylist_app/ui/core/ui/utils/show_message.dart';
 import 'package:hollylist_app/ui/core/ui/widgets/confirm_dialog.dart';
 import 'package:hollylist_app/ui/core/ui/widgets/form_sheet.dart';
 import 'package:hollylist_app/ui/wishes/view_models/wish_viewmodel.dart';
-import 'package:hollylist_app/ui/wishes/view_models/wishlist_share_viewmodel.dart';
 import 'package:hollylist_app/ui/wishes/widgets/wish_details.dart';
 import 'package:hollylist_app/ui/wishes/widgets/wish_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Actions of the user on its wishlist: forms, details, confirmations and messages.
+/// Actions of the user on the wishes of its wishlists: forms, details, confirmations and messages.
 class WishAction {
   WishAction({required this.context, required this.ref});
 
@@ -23,22 +20,8 @@ class WishAction {
 
   WishViewModel get _viewModel => ref.read(wishViewModelProvider.notifier);
 
-  /// Loads the wishlist and its link again (pulling the page down).
-  /// After a failure, the former content stays on the screen, with a message.
-  Future<void> refresh() async {
-    try {
-      await Future.wait([
-        _viewModel.refresh(),
-        ref.read(wishlistShareViewModelProvider.notifier).refresh(),
-      ]);
-    } catch (error) {
-      if (!context.mounted) return;
-      showMessage(context, describeError(error));
-    }
-  }
-
-  /// Opens the form of a new wish, then adds it.
-  Future<void> openCreateForm() async {
+  /// Opens the form of a new wish, then adds it to a wishlist.
+  Future<void> openCreateForm(int wishlistId) async {
     final viewModel = _viewModel;
     final wishUpsert = await showFormSheet<WishUpsert>(
       context,
@@ -48,7 +31,7 @@ class WishAction {
 
     await runWithMessage(
       context,
-      () => viewModel.addWish(wishUpsert),
+      () => viewModel.addWish(wishlistId, wishUpsert),
       message: '${quote(wishUpsert.name)} est dans votre liste.',
     );
   }
@@ -104,7 +87,8 @@ class WishAction {
       context,
       () => viewModel.deleteWish(wish.id),
       message: '${quote(wish.name)} a été retiré.',
-      onCancel: () => viewModel.addWish(WishUpsert.fromWish(wish)),
+      onCancel: () =>
+          viewModel.addWish(wish.wishlistId, WishUpsert.fromWish(wish)),
     );
   }
 }

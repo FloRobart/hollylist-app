@@ -7,7 +7,8 @@ final wishlistShareApiClientProvider = Provider<WishlistShareApiClient>((ref) {
   return WishlistShareApiClient(apiClient: ref.read(apiClientProvider));
 });
 
-/// Client of the API of the secret link that shares the wishlist of the user (hollylist-api).
+/// Client of the API of the secret link of each wishlist of the user (hollylist-api).
+/// Whether a wishlist is shared comes with the wishlist itself.
 class WishlistShareApiClient {
   const WishlistShareApiClient({required this.apiClient});
 
@@ -15,27 +16,35 @@ class WishlistShareApiClient {
 
   static String get _baseUrl => '${AppConfig.dataUrl}/wishlist_share';
 
-  /// Gets the token of the link, or null if the wishlist is not shared.
-  Future<String?> getShareToken() async {
-    final response = await apiClient.request(HttpMethod.get, _baseUrl);
-    return _readShareToken(response.data);
+  /// Creates a new link to a wishlist, which replaces the former one.
+  /// [expiresOn] is its last day, as "YYYY-MM-DD", or null if it never expires.
+  Future<Map<String, dynamic>> createShare(
+    int wishlistId, {
+    required String? expiresOn,
+  }) async {
+    final response = await apiClient.request(
+      HttpMethod.post,
+      '$_baseUrl/$wishlistId',
+      body: {'expires_on': expiresOn},
+    );
+    return readJsonObject(response.data);
   }
 
-  /// Creates a new link, which replaces the former one. Returns the token of the new link.
-  Future<String> createShareToken() async {
-    final response = await apiClient.request(HttpMethod.post, _baseUrl);
-    final shareToken = _readShareToken(response.data);
-    if (shareToken == null) throw const FormatException('Missing share token');
-
-    return shareToken;
+  /// Changes the last day of the link of a wishlist. The link stays the same.
+  Future<Map<String, dynamic>> updateShareExpiry(
+    int wishlistId, {
+    required String? expiresOn,
+  }) async {
+    final response = await apiClient.request(
+      HttpMethod.put,
+      '$_baseUrl/$wishlistId',
+      body: {'expires_on': expiresOn},
+    );
+    return readJsonObject(response.data);
   }
 
-  /// Stops sharing the wishlist: the link stops working.
-  Future<void> deleteShare() async {
-    await apiClient.request(HttpMethod.delete, _baseUrl);
-  }
-
-  String? _readShareToken(dynamic responseData) {
-    return readJsonObject(responseData)['share_token'] as String?;
+  /// Stops sharing a wishlist: its link stops working.
+  Future<void> deleteShare(int wishlistId) async {
+    await apiClient.request(HttpMethod.delete, '$_baseUrl/$wishlistId');
   }
 }

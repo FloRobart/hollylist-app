@@ -12,6 +12,7 @@ abstract class WishDto with _$WishDto {
     @JsonKey(name: 'wish_description') required String? description,
     required double price,
     required String? link,
+    @JsonKey(name: 'wishlist_id') required int wishlistId,
     @JsonKey(name: 'user_id') required int userId,
     @JsonKey(name: 'created_at') required String createdAt,
     @JsonKey(name: 'updated_at') required String updatedAt,

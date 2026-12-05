@@ -10,6 +10,9 @@ import 'package:hollylist_app/ui/shared_wishlists/view_models/shared_wishlist_er
 import 'package:hollylist_app/ui/shared_wishlists/view_models/shared_wishlist_viewmodel.dart';
 import 'package:hollylist_app/ui/shared_wishlists/widgets/hollylist_invitation.dart';
 import 'package:hollylist_app/ui/shared_wishlists/widgets/shared_wish_card.dart';
+import 'package:hollylist_app/ui/wishes/view_models/wishlist_texts.dart';
+import 'package:hollylist_app/ui/wishes/widgets/wishlist_avatar.dart';
+import 'package:hollylist_app/utils/calendar_days.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -93,6 +96,11 @@ class _SharedWishlistContent extends StatelessWidget {
               style: theme.textTheme.headlineSmall,
             ),
           ),
+          if (sharedWishlist.hasTitle) ...[
+            const SizedBox(height: 4),
+            _WishlistTitle(sharedWishlist: sharedWishlist),
+            const SizedBox(height: 8),
+          ],
           const SizedBox(height: 8),
           if (isOwnWishlist) const _OwnerNotice(),
           if (!isOwnWishlist)
@@ -126,6 +134,39 @@ class _SharedWishlistContent extends StatelessWidget {
           if (!isOwnWishlist) const HollyListInvitation(),
         ],
       ),
+    );
+  }
+}
+
+/// What the wishlist is for, such as "Noël 2026", and when it happens.
+class _WishlistTitle extends StatelessWidget {
+  const _WishlistTitle({required this.sharedWishlist});
+
+  final SharedWishlist sharedWishlist;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final occasion = sharedWishlist.occasion;
+
+    return Row(
+      children: [
+        Icon(wishlistIconOf(occasion), color: theme.colorScheme.primary),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(sharedWishlist.title, style: theme.textTheme.titleMedium),
+              if (occasion != null)
+                Text(
+                  writeOccasionDate(occasion, today: getToday()),
+                  style: theme.textTheme.bodyMedium,
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

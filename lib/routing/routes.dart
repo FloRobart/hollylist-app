@@ -6,7 +6,7 @@ class AppRoutes {
   static const String home = '/';
   static const String peoples = '/peoples';
   static const String gifts = '/gifts';
-  static const String wishlist = '/wishlist';
+  static const String wishlists = '/wishlists';
 
   /* Auth */
   static const String login = '/login';
@@ -18,6 +18,10 @@ class AppRoutes {
   /* People */
   static const String peopleDetails = '/peoples/:id';
   static String peopleDetailsOf(int peopleId) => '/peoples/$peopleId';
+
+  /* Wishlists */
+  static const String wishlistDetails = '/wishlists/:id';
+  static String wishlistDetailsOf(int wishlistId) => '/wishlists/$wishlistId';
 
   /* Events */
   static const String events = '/events';

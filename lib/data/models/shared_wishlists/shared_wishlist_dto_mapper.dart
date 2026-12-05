@@ -1,5 +1,6 @@
 import 'package:hollylist_app/data/models/shared_wishlists/shared_wish_dto.dart';
 import 'package:hollylist_app/data/models/shared_wishlists/shared_wishlist_dto.dart';
+import 'package:hollylist_app/data/models/wishlists/wishlist_occasion_mapper.dart';
 import 'package:hollylist_app/domain/models/shared_wishlists/shared_wish.dart';
 import 'package:hollylist_app/domain/models/shared_wishlists/shared_wishlist.dart';
 
@@ -8,6 +9,12 @@ extension SharedWishlistDtoMapper on SharedWishlistDto {
   SharedWishlist toDomain({required Set<int> wishIdsReservedByMe}) {
     return SharedWishlist(
       ownerName: ownerName,
+      wishlistName: wishlistName,
+      occasion: readWishlistOccasion(
+        type: occasionType,
+        year: occasionYear,
+        date: occasionDate,
+      ),
       wishes: [
         for (final wish in wishes)
           wish.toDomain(

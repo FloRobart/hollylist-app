@@ -186,6 +186,29 @@ void main() {
       expect(userData.giftsOf(1, GiftStage.idea).map((gift) => gift.id), [1]);
       expect(userData.giftsOf(1, GiftStage.toBuy).map((gift) => gift.id), [2]);
     });
+
+    test('Adds an event just created, and keeps everything else', () {
+      final userData = buildUserData(
+        peoples: [marie],
+        events: [
+          buildChristmas(peopleIds: [1]),
+        ],
+        gifts: [buildGift(id: 1, peopleId: 1)],
+      );
+      final housewarming = buildEvent(
+        id: 7,
+        type: EventType.housewarming,
+        nextDates: {1: DateTime(2027, 3, 14)},
+      );
+
+      final updatedUserData = userData.withEvent(housewarming);
+
+      expect(updatedUserData.events.map((event) => event.id), [1, 7]);
+      expect(updatedUserData.findEvent(7), housewarming);
+      expect(updatedUserData.peoples, userData.peoples);
+      expect(updatedUserData.gifts, userData.gifts);
+      expect(userData.events.map((event) => event.id), [1]);
+    });
   });
 
   group('People', () {

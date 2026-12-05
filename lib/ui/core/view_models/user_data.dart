@@ -72,6 +72,16 @@ class UserData {
     return events.where((event) => event.id == eventId).firstOrNull;
   }
 
+  /// The same data with one more event, such as the one just created in a form still open.
+  UserData withEvent(Event addedEvent) {
+    return UserData(
+      peoples: peoples,
+      gifts: gifts,
+      events: [...events, addedEvent],
+      today: today,
+    );
+  }
+
   GiftStage stageOf(Gift gift) {
     return findGiftStage(gift, event: findEvent(gift.eventId), today: today);
   }

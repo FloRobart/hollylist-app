@@ -25,7 +25,7 @@ class AppShell extends StatelessWidget {
       selectedIcon: Icons.card_giftcard,
     ),
     _MainPage(
-      label: 'Ma liste',
+      label: 'Mes listes',
       icon: Icons.favorite_outline,
       selectedIcon: Icons.favorite,
     ),

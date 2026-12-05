@@ -14,10 +14,10 @@ final wishRepositoryProvider = Provider<WishRepository>((ref) {
   return WishRepositoryImpl(remote: remote);
 });
 
-/// Repository interface for the wishlist of the user.
+/// Repository interface for the wishes of the user, of all its wishlists.
 abstract class WishRepository {
   Future<List<Wish>> getWishes();
-  Future<Wish> addWish(WishUpsert wish);
+  Future<Wish> addWish(int wishlistId, WishUpsert wish);
   Future<Wish> updateWish(int id, WishUpsert wish);
   Future<void> deleteWish(int id);
 }

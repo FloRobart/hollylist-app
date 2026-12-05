@@ -4,12 +4,12 @@ import 'package:hollylist_app/domain/models/wishes/wish.dart';
 import 'package:hollylist_app/domain/use_cases/wishes/wish_usecase.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Provides the wishlist of the user.
+/// Provides the wishes of the user, of all its wishlists.
 final wishViewModelProvider = AsyncNotifierProvider<WishViewModel, List<Wish>>(
   WishViewModel.new,
 );
 
-/// View model of the wishlist of the user.
+/// View model of the wishes of the user, of all its wishlists.
 class WishViewModel extends AsyncNotifier<List<Wish>> {
   WishUseCase get _useCase => ref.read(wishUseCaseProvider);
 
@@ -31,9 +31,9 @@ class WishViewModel extends AsyncNotifier<List<Wish>> {
     state = AsyncData(wishes);
   }
 
-  /// Creates a wish on the server, then adds it to the list.
-  Future<Wish> addWish(WishUpsert wish) async {
-    final createdWish = await _useCase.addWish(wish);
+  /// Creates a wish in a wishlist on the server, then adds it to the others.
+  Future<Wish> addWish(int wishlistId, WishUpsert wish) async {
+    final createdWish = await _useCase.addWish(wishlistId, wish);
     state = AsyncData([..._currentWishes, createdWish]);
     return createdWish;
   }
@@ -52,5 +52,12 @@ class WishViewModel extends AsyncNotifier<List<Wish>> {
   Future<void> deleteWish(int id) async {
     await _useCase.deleteWish(id);
     state = AsyncData(_currentWishes.where((wish) => wish.id != id).toList());
+  }
+
+  /// Forgets the wishes of a deleted wishlist: the server has deleted them with it.
+  void forgetWishesOf(int wishlistId) {
+    state = AsyncData(
+      _currentWishes.where((wish) => wish.wishlistId != wishlistId).toList(),
+    );
   }
 }

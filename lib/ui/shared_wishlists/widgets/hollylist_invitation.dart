@@ -28,7 +28,7 @@ class HollyListInvitation extends StatelessWidget {
 
           /* Not logged in, the route guard leads to the login first */
           TextButton.icon(
-            onPressed: () => context.go(AppRoutes.wishlist),
+            onPressed: () => context.go(AppRoutes.wishlists),
             icon: const Icon(Icons.favorite_outline),
             label: Text('Créer ma liste sur ${AppConfig.appName}'),
           ),

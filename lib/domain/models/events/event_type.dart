@@ -50,6 +50,10 @@ enum EventType {
   /// Comes back every year, unless the user says otherwise.
   final bool isUsuallyYearly;
 
+  /// The calendar alone gives its date, every year: Christmas, Easter... A birthday is not one of
+  /// them: its date depends on the person.
+  bool get isDatedByCalendar => isFromCalendar && this != EventType.birthday;
+
   /// Finds a type from its name for the API. A type that this version of the application does
   /// not know yet is shown as another event, instead of hiding every event.
   static EventType fromApiName(String apiName) {

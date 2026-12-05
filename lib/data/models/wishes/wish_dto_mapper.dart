@@ -9,6 +9,7 @@ extension WishDtoMapper on WishDto {
       description: description,
       price: price,
       link: link,
+      wishlistId: wishlistId,
       createdAt: DateTime.parse(createdAt).toLocal(),
       updatedAt: DateTime.parse(updatedAt).toLocal(),
     );

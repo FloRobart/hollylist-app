@@ -3,6 +3,7 @@ import 'package:hollylist_app/data/models/shared_wishlists/shared_wishlist_dto.d
 import 'package:hollylist_app/data/models/shared_wishlists/shared_wishlist_dto_mapper.dart';
 import 'package:hollylist_app/data/models/wishes/wish_dto.dart';
 import 'package:hollylist_app/data/models/wishes/wish_dto_mapper.dart';
+import 'package:hollylist_app/domain/models/events/event_type.dart';
 import 'package:hollylist_app/domain/models/wishes/upsert/wish_upsert.dart';
 import 'package:hollylist_app/domain/models/wishes/upsert/wish_upsert_mapper.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +27,7 @@ void main() {
         'wish_description': 'En français',
         'price': 30,
         'link': 'https://example.com/livre',
+        'wishlist_id': 7,
         'user_id': 42,
         'created_at': '2026-11-01T10:00:00.000Z',
         'updated_at': '2026-11-01T10:00:00.000Z',
@@ -35,22 +37,28 @@ void main() {
       expect(wish.description, 'En français');
       expect(wish.price, 30.0);
       expect(wish.link, 'https://example.com/livre');
+      expect(wish.wishlistId, 7);
     });
 
-    test('Sends a wish with the names of the fields of the API', () {
-      final json = const WishUpsert(
+    test('Sends a new wish with its wishlist, a changed one without it', () {
+      const wishUpsert = WishUpsert(
         name: 'Livre de cuisine',
         description: null,
         price: 29.9,
         link: null,
-      ).toDto().toJson();
-
-      expect(json, {
+      );
+      const changedWishJson = {
         'wish_name': 'Livre de cuisine',
         'wish_description': null,
         'price': 29.9,
         'link': null,
+      };
+
+      expect(wishUpsert.toDto(wishlistId: 7).toJson(), {
+        ...changedWishJson,
+        'wishlist_id': 7,
       });
+      expect(wishUpsert.toDto().toJson(), changedWishJson);
     });
   });
 
@@ -66,11 +74,28 @@ void main() {
       }).toDomain(wishIdsReservedByMe: {2, 3});
 
       expect(sharedWishlist.ownerName, 'Floris');
+      expect(sharedWishlist.hasTitle, isFalse);
       expect(
         sharedWishlist.wishes.map((wish) => wish.isReservedByMe).toList(),
         [false, true, false],
       );
       expect(sharedWishlist.wishes.first.reservedBy, 'Mamie');
+    });
+
+    test('Reads the name and the occasion of the wishlist', () {
+      final sharedWishlist = SharedWishlistDto.fromJson({
+        'owner_name': 'Floris',
+        'wishlist_name': 'Crémaillère de l\'appartement',
+        'occasion_type': 'housewarming',
+        'occasion_year': 2026,
+        'occasion_date': '2026-12-12',
+        'wishes': <Map<String, dynamic>>[],
+      }).toDomain(wishIdsReservedByMe: {});
+
+      expect(sharedWishlist.title, 'Crémaillère de l\'appartement');
+      expect(sharedWishlist.occasion?.type, EventType.housewarming);
+      expect(sharedWishlist.occasion?.label, 'Crémaillère 2026');
+      expect(sharedWishlist.occasion?.date, DateTime(2026, 12, 12));
     });
 
     test('Reads the key that cancels a reservation', () {
