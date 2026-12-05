@@ -7,6 +7,7 @@ import 'package:hollylist_app/ui/core/ui/utils/show_message.dart';
 import 'package:hollylist_app/ui/core/ui/widgets/confirm_dialog.dart';
 import 'package:hollylist_app/ui/core/ui/widgets/form_sheet.dart';
 import 'package:hollylist_app/ui/core/view_models/user_data.dart';
+import 'package:hollylist_app/ui/events/view_models/event_viewmodel.dart';
 import 'package:hollylist_app/ui/gifts/view_models/gift_occasion.dart';
 import 'package:hollylist_app/ui/gifts/view_models/gift_stage.dart';
 import 'package:hollylist_app/ui/gifts/view_models/gift_viewmodel.dart';
@@ -30,6 +31,10 @@ class GiftAction {
 
   GiftViewModel get _viewModel => ref.read(giftViewModelProvider.notifier);
 
+  /// Creates the events that the user adds from the form of a gift.
+  EventViewModel get _eventViewModel =>
+      ref.read(eventViewModelProvider.notifier);
+
   /// Opens the form of a new gift, then adds it. Without [peopleId], the user chooses the person.
   Future<void> openCreateForm({
     int? peopleId,
@@ -45,6 +50,7 @@ class GiftAction {
       context,
       GiftForm(
         userData: userData,
+        createEvent: _eventViewModel.addEvent,
         initialPeopleId: peopleId,
         initialOccasion: occasion,
       ),
@@ -136,7 +142,11 @@ class GiftAction {
     final viewModel = _viewModel;
     final giftUpsert = await showFormSheet<GiftUpsert>(
       context,
-      GiftForm(userData: userData, initialGift: gift),
+      GiftForm(
+        userData: userData,
+        createEvent: _eventViewModel.addEvent,
+        initialGift: gift,
+      ),
     );
     if (giftUpsert == null || !context.mounted) return;
 

@@ -1,12 +1,16 @@
 import 'package:hollylist_app/config/constantes.dart';
+import 'package:hollylist_app/domain/models/events/event.dart';
+import 'package:hollylist_app/domain/models/events/upsert/event_upsert.dart';
 import 'package:hollylist_app/domain/models/gifts/gift.dart';
 import 'package:hollylist_app/domain/models/gifts/upsert/gift_upsert.dart';
 import 'package:hollylist_app/domain/models/peoples/people.dart';
 import 'package:hollylist_app/ui/core/ui/forms/form_validators.dart';
 import 'package:hollylist_app/ui/core/ui/forms/price_field.dart';
 import 'package:hollylist_app/ui/core/ui/forms/submit_button.dart';
+import 'package:hollylist_app/ui/core/ui/utils/error_message.dart';
 import 'package:hollylist_app/ui/core/ui/widgets/form_sheet.dart';
 import 'package:hollylist_app/ui/core/view_models/user_data.dart';
+import 'package:hollylist_app/ui/events/widgets/event_form.dart';
 import 'package:hollylist_app/ui/gifts/view_models/gift_occasion.dart';
 import 'package:hollylist_app/ui/gifts/widgets/gift_occasion_field.dart';
 import 'package:hollylist_app/ui/gifts/widgets/gift_purchase_fields.dart';
@@ -14,16 +18,21 @@ import 'package:flutter/material.dart';
 
 /// Form of a gift, to create it or to change it. Gives back a [GiftUpsert] once it is valid.
 /// The essential comes first: what, for whom and for which occasion. The rest can be unfolded.
+/// An occasion that does not exist yet can be created without leaving the form.
 class GiftForm extends StatefulWidget {
   const GiftForm({
     super.key,
     required this.userData,
+    required this.createEvent,
     this.initialGift,
     this.initialPeopleId,
     this.initialOccasion = GiftOccasion.idea,
   });
 
   final UserData userData;
+
+  /// Creates an event on the server, and gives it back. Throws if the server refuses it.
+  final Future<Event> Function(EventUpsert eventUpsert) createEvent;
 
   /// The gift to change, or null to create one.
   final Gift? initialGift;
@@ -48,12 +57,18 @@ class _GiftFormState extends State<GiftForm> {
   late GiftOccasion _occasion;
   late GiftPurchase _purchase;
 
+  /// The data of the user, with the events created from this form.
+  late UserData _userData;
+  bool _isAddingEvent = false;
+  String? _addEventError;
+
   bool get _isCreation => widget.initialGift == null;
 
   @override
   void initState() {
     super.initState();
     final gift = widget.initialGift;
+    _userData = widget.userData;
 
     _nameController = TextEditingController(text: gift?.name ?? '');
     _priceController = TextEditingController(
@@ -64,12 +79,10 @@ class _GiftFormState extends State<GiftForm> {
       text: gift?.description ?? '',
     );
     _peopleId =
-        gift?.peopleId ??
-        widget.initialPeopleId ??
-        widget.userData.peoples.first.id;
+        gift?.peopleId ?? widget.initialPeopleId ?? _userData.peoples.first.id;
     _occasion = gift == null
         ? widget.initialOccasion
-        : GiftOccasion.ofGift(gift, widget.userData);
+        : GiftOccasion.ofGift(gift, _userData);
     _purchase = (
       isPurchased: gift?.isPurchased ?? false,
       date: gift?.purchaseDate,
@@ -93,6 +106,46 @@ class _GiftFormState extends State<GiftForm> {
       _peopleId = peopleId;
       _occasion = isOccasionKept ? _occasion : GiftOccasion.idea;
     });
+  }
+
+  void _chooseOccasion(GiftOccasion occasion) {
+    setState(() {
+      _occasion = occasion;
+      _addEventError = null;
+    });
+  }
+
+  /// Opens the form of a new event for the person of the gift, creates the event, then chooses
+  /// it. The gift form stays open meanwhile, so a failure is told in it.
+  Future<void> _addEvent() async {
+    final eventUpsert = await showFormSheet<EventUpsert>(
+      context,
+      EventForm(userData: _userData, initialPeopleIds: [_peopleId]),
+    );
+    if (eventUpsert == null || !mounted) return;
+
+    setState(() {
+      _isAddingEvent = true;
+      _addEventError = null;
+    });
+
+    try {
+      final createdEvent = await widget.createEvent(eventUpsert);
+      if (!mounted) return;
+
+      setState(() {
+        _isAddingEvent = false;
+        _userData = _userData.withEvent(createdEvent);
+        _occasion = GiftOccasion.nextOf(createdEvent, _peopleId);
+      });
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        _isAddingEvent = false;
+        _addEventError = describeError(error);
+      });
+    }
   }
 
   void _submit() {
@@ -143,17 +196,19 @@ class _GiftFormState extends State<GiftForm> {
 
           const SizedBox(height: 16),
           _GiftPeopleField(
-            peoples: widget.userData.peoples,
+            peoples: _userData.peoples,
             peopleId: _peopleId,
             onChanged: _choosePeople,
           ),
 
           const SizedBox(height: 16),
           GiftOccasionField(
-            userData: widget.userData,
+            userData: _userData,
             peopleId: _peopleId,
             occasion: _occasion,
-            onChanged: (occasion) => setState(() => _occasion = occasion),
+            onChanged: _chooseOccasion,
+            onAddEvent: _isAddingEvent ? null : _addEvent,
+            errorText: _addEventError,
           ),
 
           const SizedBox(height: 8),
