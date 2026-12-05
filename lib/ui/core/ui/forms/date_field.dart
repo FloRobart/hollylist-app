@@ -12,6 +12,8 @@ class DateField extends StatelessWidget {
     required this.onChanged,
     this.emptyText = 'Pas encore de date',
     this.icon = Icons.event_outlined,
+    this.firstDate,
+    this.lastDate,
   });
 
   final String label;
@@ -22,17 +24,34 @@ class DateField extends StatelessWidget {
   final String emptyText;
   final IconData icon;
 
+  /// The first and the last day that can be chosen. Without them, any day from 1900 to 2200.
+  final DateTime? firstDate;
+  final DateTime? lastDate;
+
   Future<void> _pickDate(BuildContext context) async {
+    final first = firstDate ?? Constantes.oldestDate;
+    final last = lastDate ?? Constantes.latestDate;
+
+    /* The calendar opens on a day that can be chosen, or it would not open at all */
+    final initialDate = _clamp(date ?? getToday(), first, last);
+
     final pickedDate = await showDatePicker(
       context: context,
-      initialDate: date ?? getToday(),
-      firstDate: Constantes.oldestDate,
-      lastDate: Constantes.latestDate,
+      initialDate: initialDate,
+      firstDate: first,
+      lastDate: last,
       helpText: label,
     );
     if (pickedDate == null) return;
 
     onChanged(pickedDate);
+  }
+
+  DateTime _clamp(DateTime day, DateTime first, DateTime last) {
+    if (day.isBefore(first)) return first;
+    if (day.isAfter(last)) return last;
+
+    return day;
   }
 
   @override

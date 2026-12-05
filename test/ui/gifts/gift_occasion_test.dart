@@ -62,6 +62,49 @@ void main() {
     });
   });
 
+  group('GiftOccasion.nextOf', () {
+    test('Takes the next date of a yearly event for the person', () {
+      final birthdays = buildBirthdays(
+        nextDates: {1: DateTime(2027, 3, 10), 2: DateTime(2026, 12, 20)},
+      );
+
+      expect(GiftOccasion.nextOf(birthdays, 1).label, 'Anniversaire 2027');
+    });
+
+    test(
+      'Takes the next date of the event for a person it does not concern',
+      () {
+        final christmasForMarie = buildChristmas(peopleIds: [1]);
+
+        expect(GiftOccasion.nextOf(christmasForMarie, 2).year, 2026);
+      },
+    );
+
+    test('Keeps the date of an event that happened once, even over', () {
+      final pastWedding = buildEvent(
+        id: 6,
+        type: EventType.wedding,
+        date: DateTime(2025, 6, 12),
+        nextDates: {1: null},
+      );
+
+      expect(GiftOccasion.nextOf(pastWedding, 1).year, 2025);
+    });
+
+    test('Is the occasion offered for the next date of the event', () {
+      final occasions = findGiftOccasions(
+        userData: userData,
+        peopleId: 1,
+        chosenOccasion: GiftOccasion.nextOf(christmas, 1),
+      );
+
+      expect(
+        occasions.where((occasion) => occasion.event == christmas),
+        hasLength(1),
+      );
+    });
+  });
+
   group('findGiftOccasions', () {
     test('Offers an idea first, then the next events of the person', () {
       final occasions = findGiftOccasions(

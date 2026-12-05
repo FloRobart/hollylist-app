@@ -16,7 +16,9 @@ T _$identity<T>(T value) => value;
 mixin _$SharedWishlist {
 
 /// The pseudo of the owner, when it created the link.
- String get ownerName; List<SharedWish> get wishes;
+ String get ownerName;/// The name the owner gave to the wishlist, if any.
+ String? get wishlistName;/// Null for a wishlist for the whole year.
+ WishlistOccasion? get occasion; List<SharedWish> get wishes;
 /// Create a copy of SharedWishlist
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,20 +30,20 @@ $SharedWishlistCopyWith<SharedWishlist> get copyWith => _$SharedWishlistCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as SharedWishlist;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SharedWishlist&&(identical(other.ownerName, _this.ownerName) || other.ownerName == _this.ownerName)&&const DeepCollectionEquality().equals(other.wishes, _this.wishes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SharedWishlist&&(identical(other.ownerName, _this.ownerName) || other.ownerName == _this.ownerName)&&(identical(other.wishlistName, _this.wishlistName) || other.wishlistName == _this.wishlistName)&&(identical(other.occasion, _this.occasion) || other.occasion == _this.occasion)&&const DeepCollectionEquality().equals(other.wishes, _this.wishes));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SharedWishlist;
-  return Object.hash(runtimeType,_this.ownerName,const DeepCollectionEquality().hash(_this.wishes));
+  return Object.hash(runtimeType,_this.ownerName,_this.wishlistName,_this.occasion,const DeepCollectionEquality().hash(_this.wishes));
 }
 
 @override
 String toString() {
   final _this = this as SharedWishlist;
-  return 'SharedWishlist(ownerName: ${_this.ownerName}, wishes: ${_this.wishes})';
+  return 'SharedWishlist(ownerName: ${_this.ownerName}, wishlistName: ${_this.wishlistName}, occasion: ${_this.occasion}, wishes: ${_this.wishes})';
 }
 
 
@@ -52,11 +54,11 @@ abstract mixin class $SharedWishlistCopyWith<$Res>  {
   factory $SharedWishlistCopyWith(SharedWishlist value, $Res Function(SharedWishlist) _then) = _$SharedWishlistCopyWithImpl;
 @useResult
 $Res call({
- String ownerName, List<SharedWish> wishes
+ String ownerName, String? wishlistName, WishlistOccasion? occasion, List<SharedWish> wishes
 });
 
 
-
+$WishlistOccasionCopyWith<$Res>? get occasion;
 
 }
 /// @nodoc
@@ -69,14 +71,28 @@ class _$SharedWishlistCopyWithImpl<$Res>
 
 /// Create a copy of SharedWishlist
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? ownerName = null,Object? wishes = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? ownerName = null,Object? wishlistName = freezed,Object? occasion = freezed,Object? wishes = null,}) {
   return _then(SharedWishlist(
 ownerName: null == ownerName ? _self.ownerName : ownerName // ignore: cast_nullable_to_non_nullable
-as String,wishes: null == wishes ? _self.wishes : wishes // ignore: cast_nullable_to_non_nullable
+as String,wishlistName: freezed == wishlistName ? _self.wishlistName : wishlistName // ignore: cast_nullable_to_non_nullable
+as String?,occasion: freezed == occasion ? _self.occasion : occasion // ignore: cast_nullable_to_non_nullable
+as WishlistOccasion?,wishes: null == wishes ? _self.wishes : wishes // ignore: cast_nullable_to_non_nullable
 as List<SharedWish>,
   ));
 }
+/// Create a copy of SharedWishlist
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$WishlistOccasionCopyWith<$Res>? get occasion {
+    if (_self.occasion == null) {
+    return null;
+  }
 
+  return $WishlistOccasionCopyWith<$Res>(_self.occasion!, (value) {
+    return _then(_self.copyWith(occasion: value));
+  });
+}
 }
 
 
@@ -158,10 +174,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String ownerName,  List<SharedWish> wishes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String ownerName,  String? wishlistName,  WishlistOccasion? occasion,  List<SharedWish> wishes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SharedWishlist() when $default != null:
-return $default(_that.ownerName,_that.wishes);case _:
+return $default(_that.ownerName,_that.wishlistName,_that.occasion,_that.wishes);case _:
   return orElse();
 
 }
@@ -179,10 +195,10 @@ return $default(_that.ownerName,_that.wishes);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String ownerName,  List<SharedWish> wishes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String ownerName,  String? wishlistName,  WishlistOccasion? occasion,  List<SharedWish> wishes)  $default,) {final _that = this;
 switch (_that) {
 case _SharedWishlist():
-return $default(_that.ownerName,_that.wishes);case _:
+return $default(_that.ownerName,_that.wishlistName,_that.occasion,_that.wishes);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +215,10 @@ return $default(_that.ownerName,_that.wishes);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String ownerName,  List<SharedWish> wishes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String ownerName,  String? wishlistName,  WishlistOccasion? occasion,  List<SharedWish> wishes)?  $default,) {final _that = this;
 switch (_that) {
 case _SharedWishlist() when $default != null:
-return $default(_that.ownerName,_that.wishes);case _:
+return $default(_that.ownerName,_that.wishlistName,_that.occasion,_that.wishes);case _:
   return null;
 
 }
@@ -214,11 +230,15 @@ return $default(_that.ownerName,_that.wishes);case _:
 
 
 class _SharedWishlist extends SharedWishlist {
-  const _SharedWishlist({required this.ownerName, required  List<SharedWish> wishes}): _wishes = wishes,super._();
+  const _SharedWishlist({required this.ownerName, required this.wishlistName, required this.occasion, required  List<SharedWish> wishes}): _wishes = wishes,super._();
   
 
 /// The pseudo of the owner, when it created the link.
 @override final  String ownerName;
+/// The name the owner gave to the wishlist, if any.
+@override final  String? wishlistName;
+/// Null for a wishlist for the whole year.
+@override final  WishlistOccasion? occasion;
  final  List<SharedWish> _wishes;
 @override List<SharedWish> get wishes {
   if (_wishes is EqualUnmodifiableListView) return _wishes;
@@ -237,18 +257,18 @@ _$SharedWishlistCopyWith<_SharedWishlist> get copyWith => __$SharedWishlistCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SharedWishlist&&(identical(other.ownerName, ownerName) || other.ownerName == ownerName)&&const DeepCollectionEquality().equals(other.wishes, _wishes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SharedWishlist&&(identical(other.ownerName, ownerName) || other.ownerName == ownerName)&&(identical(other.wishlistName, wishlistName) || other.wishlistName == wishlistName)&&(identical(other.occasion, occasion) || other.occasion == occasion)&&const DeepCollectionEquality().equals(other.wishes, _wishes));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,ownerName,const DeepCollectionEquality().hash(_wishes));
+    return Object.hash(runtimeType,ownerName,wishlistName,occasion,const DeepCollectionEquality().hash(_wishes));
 }
 
 @override
 String toString() {
-    return 'SharedWishlist(ownerName: $ownerName, wishes: $wishes)';
+    return 'SharedWishlist(ownerName: $ownerName, wishlistName: $wishlistName, occasion: $occasion, wishes: $wishes)';
 }
 
 
@@ -259,11 +279,11 @@ abstract mixin class _$SharedWishlistCopyWith<$Res> implements $SharedWishlistCo
   factory _$SharedWishlistCopyWith(_SharedWishlist value, $Res Function(_SharedWishlist) _then) = __$SharedWishlistCopyWithImpl;
 @override @useResult
 $Res call({
- String ownerName, List<SharedWish> wishes
+ String ownerName, String? wishlistName, WishlistOccasion? occasion, List<SharedWish> wishes
 });
 
 
-
+@override $WishlistOccasionCopyWith<$Res>? get occasion;
 
 }
 /// @nodoc
@@ -276,15 +296,29 @@ class __$SharedWishlistCopyWithImpl<$Res>
 
 /// Create a copy of SharedWishlist
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? ownerName = null,Object? wishes = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? ownerName = null,Object? wishlistName = freezed,Object? occasion = freezed,Object? wishes = null,}) {
   return _then(_SharedWishlist(
 ownerName: null == ownerName ? _self.ownerName : ownerName // ignore: cast_nullable_to_non_nullable
-as String,wishes: null == wishes ? _self._wishes : wishes // ignore: cast_nullable_to_non_nullable
+as String,wishlistName: freezed == wishlistName ? _self.wishlistName : wishlistName // ignore: cast_nullable_to_non_nullable
+as String?,occasion: freezed == occasion ? _self.occasion : occasion // ignore: cast_nullable_to_non_nullable
+as WishlistOccasion?,wishes: null == wishes ? _self._wishes : wishes // ignore: cast_nullable_to_non_nullable
 as List<SharedWish>,
   ));
 }
 
+/// Create a copy of SharedWishlist
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$WishlistOccasionCopyWith<$Res>? get occasion {
+    if (_self.occasion == null) {
+    return null;
+  }
 
+  return $WishlistOccasionCopyWith<$Res>(_self.occasion!, (value) {
+    return _then(_self.copyWith(occasion: value));
+  });
+}
 }
 
 // dart format on

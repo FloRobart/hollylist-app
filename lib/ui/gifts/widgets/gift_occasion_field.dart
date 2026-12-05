@@ -5,8 +5,9 @@ import 'package:hollylist_app/ui/gifts/view_models/gift_occasion.dart';
 import 'package:hollylist_app/ui/gifts/widgets/other_occasion_dialog.dart';
 import 'package:flutter/material.dart';
 
-/// Field of what a gift is given for: an idea for later, the next events of the person, or another
-/// event or year. Everything is visible at once: one tap is enough.
+/// Field of what a gift is given for: an idea for later, the next events of the person, another
+/// event or year, or an event that does not exist yet. Everything is visible at once: one tap is
+/// enough.
 class GiftOccasionField extends StatelessWidget {
   const GiftOccasionField({
     super.key,
@@ -14,12 +15,20 @@ class GiftOccasionField extends StatelessWidget {
     required this.peopleId,
     required this.occasion,
     required this.onChanged,
+    required this.onAddEvent,
+    this.errorText,
   });
 
   final UserData userData;
   final int peopleId;
   final GiftOccasion occasion;
   final ValueChanged<GiftOccasion> onChanged;
+
+  /// Creates a new event for the gift. Null while an event is being created: one at a time.
+  final VoidCallback? onAddEvent;
+
+  /// Why the last event could not be created, or null.
+  final String? errorText;
 
   Future<void> _chooseOtherOccasion(BuildContext context) async {
     final otherOccasion = await showOtherOccasionDialog(
@@ -39,6 +48,7 @@ class GiftOccasionField extends StatelessWidget {
       peopleId: peopleId,
       chosenOccasion: occasion,
     );
+    final error = errorText;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,8 +74,21 @@ class GiftOccasionField extends StatelessWidget {
               avatar: const Icon(Icons.more_horiz),
               onPressed: () => _chooseOtherOccasion(context),
             ),
+            ActionChip(
+              label: const Text('Nouvel événement'),
+              avatar: const Icon(Icons.add),
+              onPressed: onAddEvent,
+            ),
           ],
         ),
+
+        if (error != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            error,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        ],
       ],
     );
   }

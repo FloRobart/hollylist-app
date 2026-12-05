@@ -8,7 +8,7 @@ final wishUseCaseProvider = Provider<WishUseCase>((ref) {
   return WishUseCase(repository: ref.read(wishRepositoryProvider));
 });
 
-/// Use case of the wishlist of the user.
+/// Use case of the wishes of the user, of all its wishlists.
 class WishUseCase {
   WishUseCase({required this.repository});
 
@@ -24,8 +24,8 @@ class WishUseCase {
   /*======*/
   /* POST */
   /*======*/
-  Future<Wish> addWish(WishUpsert wish) {
-    return repository.addWish(wish);
+  Future<Wish> addWish(int wishlistId, WishUpsert wish) {
+    return repository.addWish(wishlistId, wish);
   }
 
   /*=====*/

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 /// The current day, at midnight in the time zone of the device.
 DateTime getToday() {
   final now = DateTime.now();
@@ -11,4 +13,12 @@ int countDaysBetween(DateTime from, DateTime to) {
   final toInUtc = DateTime.utc(to.year, to.month, to.day);
 
   return toInUtc.difference(fromInUtc).inDays;
+}
+
+/// Moves a day to another year. The 29th of February becomes the 28th in a common year.
+DateTime moveToYear(DateTime date, int year) {
+  /* The day 0 of a month is the last day of the month before */
+  final lastDayOfMonth = DateTime(year, date.month + 1, 0).day;
+
+  return DateTime(year, date.month, min(date.day, lastDayOfMonth));
 }

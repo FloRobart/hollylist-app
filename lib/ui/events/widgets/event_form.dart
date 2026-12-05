@@ -9,6 +9,7 @@ import 'package:hollylist_app/ui/core/ui/utils/french_text.dart';
 import 'package:hollylist_app/ui/core/ui/widgets/form_sheet.dart';
 import 'package:hollylist_app/ui/core/view_models/user_data.dart';
 import 'package:hollylist_app/ui/events/widgets/event_type_field.dart';
+import 'package:hollylist_app/ui/events/widgets/known_date_hint.dart';
 import 'package:hollylist_app/ui/events/widgets/people_chips_field.dart';
 import 'package:flutter/material.dart';
 
@@ -125,7 +126,7 @@ class _EventFormState extends State<EventForm> {
 
           if (_isCustom) ..._buildCustomFields(),
 
-          if (_type != null && !_isCustom) const _KnownDateHint(),
+          if (_type != null && !_isCustom) const KnownDateHint(),
 
           if (_type != null) ..._buildCommonFields(context),
         ],
@@ -196,32 +197,5 @@ class _EventFormState extends State<EventForm> {
         ),
       ),
     ];
-  }
-}
-
-/// Tells that the date of an event of the calendar does not have to be entered.
-class _KnownDateHint extends StatelessWidget {
-  const _KnownDateHint();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 16),
-      child: Row(
-        children: [
-          Icon(
-            Icons.event_available_outlined,
-            size: 20,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Text('HollyList trouve la date tout seul, chaque année.'),
-          ),
-        ],
-      ),
-    );
   }
 }

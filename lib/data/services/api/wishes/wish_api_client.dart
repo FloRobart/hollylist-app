@@ -7,7 +7,7 @@ final wishApiClientProvider = Provider<WishApiClient>((ref) {
   return WishApiClient(apiClient: ref.read(apiClientProvider));
 });
 
-/// Client of the API of the wishlist of the user (hollylist-api).
+/// Client of the API of the wishes of the user, of all its wishlists (hollylist-api).
 class WishApiClient {
   const WishApiClient({required this.apiClient});
 

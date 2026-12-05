@@ -1,24 +1,37 @@
-import 'package:hollylist_app/data/repositories/wishlist_share/wishlist_share_repository.dart';
+import 'package:hollylist_app/data/models/wishlist_share/wishlist_share_dto.dart';
 import 'package:hollylist_app/data/services/api/wishlist_share/wishlist_share_api_client.dart';
 
-/// The secret link only lives on the server: the token needs no conversion.
-class WishlistShareRepositoryRemote implements WishlistShareRepository {
+class WishlistShareRepositoryRemote {
   const WishlistShareRepositoryRemote({required this.wishlistShareApiClient});
 
   final WishlistShareApiClient wishlistShareApiClient;
 
-  @override
-  Future<String?> getShareToken() {
-    return wishlistShareApiClient.getShareToken();
+  /// Creates a new link to a wishlist with the API.
+  Future<WishlistShareDto> createShare(
+    int wishlistId, {
+    required String? expiresOn,
+  }) async {
+    final share = await wishlistShareApiClient.createShare(
+      wishlistId,
+      expiresOn: expiresOn,
+    );
+    return WishlistShareDto.fromJson(share);
   }
 
-  @override
-  Future<String> createShareToken() {
-    return wishlistShareApiClient.createShareToken();
+  /// Changes the last day of the link of a wishlist with the API.
+  Future<WishlistShareDto> updateShareExpiry(
+    int wishlistId, {
+    required String? expiresOn,
+  }) async {
+    final share = await wishlistShareApiClient.updateShareExpiry(
+      wishlistId,
+      expiresOn: expiresOn,
+    );
+    return WishlistShareDto.fromJson(share);
   }
 
-  @override
-  Future<void> deleteShare() {
-    return wishlistShareApiClient.deleteShare();
+  /// Stops sharing a wishlist with the API.
+  Future<void> deleteShare(int wishlistId) {
+    return wishlistShareApiClient.deleteShare(wishlistId);
   }
 }

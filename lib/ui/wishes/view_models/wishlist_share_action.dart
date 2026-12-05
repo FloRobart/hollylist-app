@@ -1,29 +1,58 @@
+import 'package:hollylist_app/domain/models/wishlists/wishlist.dart';
 import 'package:hollylist_app/routing/routes.dart';
 import 'package:hollylist_app/ui/core/ui/utils/link_actions.dart';
 import 'package:hollylist_app/ui/core/ui/utils/run_with_message.dart';
 import 'package:hollylist_app/ui/core/ui/widgets/confirm_dialog.dart';
+import 'package:hollylist_app/ui/core/ui/widgets/form_sheet.dart';
 import 'package:hollylist_app/ui/wishes/view_models/share_link.dart';
-import 'package:hollylist_app/ui/wishes/view_models/wishlist_share_viewmodel.dart';
+import 'package:hollylist_app/ui/wishes/view_models/wishlist_texts.dart';
+import 'package:hollylist_app/ui/wishes/view_models/wishlist_viewmodel.dart';
+import 'package:hollylist_app/ui/wishes/widgets/share_expiry_form.dart';
+import 'package:hollylist_app/utils/calendar_days.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Actions of the user on the secret link that shares its wishlist.
+/// Actions of the user on the secret link that shares one of its wishlists.
 class WishlistShareAction {
   WishlistShareAction({required this.context, required this.ref});
 
   final BuildContext context;
   final WidgetRef ref;
 
-  WishlistShareViewModel get _viewModel =>
-      ref.read(wishlistShareViewModelProvider.notifier);
+  WishlistViewModel get _viewModel =>
+      ref.read(wishlistViewModelProvider.notifier);
 
-  /// Creates the first link of the wishlist.
-  Future<void> createLink() {
-    return runWithMessage(
+  /// Asks until when the link works, then creates the first link of the wishlist.
+  Future<void> createLink(Wishlist wishlist) async {
+    final viewModel = _viewModel;
+    final shareExpiry = await showFormSheet<ShareExpiry>(
       context,
-      _viewModel.createLink,
+      ShareExpiryForm(wishlist: wishlist, isNewLink: true),
+    );
+    if (shareExpiry == null || !context.mounted) return;
+
+    await runWithMessage(
+      context,
+      () => viewModel.createLink(wishlist.id, expiresOn: shareExpiry.expiresOn),
       message: 'Le lien est prêt : copiez-le pour l\'envoyer à vos proches.',
+    );
+  }
+
+  /// Changes the last day of the link, which stays the same: also to make an expired link work again.
+  Future<void> changeExpiry(Wishlist wishlist) async {
+    final viewModel = _viewModel;
+    final shareExpiry = await showFormSheet<ShareExpiry>(
+      context,
+      ShareExpiryForm(wishlist: wishlist, isNewLink: false),
+    );
+    if (shareExpiry == null || !context.mounted) return;
+
+    final expiresOn = shareExpiry.expiresOn;
+    await runWithMessage(
+      context,
+      () => viewModel.changeLinkExpiry(wishlist.id, expiresOn: expiresOn),
+      message: '${writeLinkExpiry(expiresOn, today: getToday())}.',
     );
   }
 
@@ -38,7 +67,8 @@ class WishlistShareAction {
   }
 
   /// Replaces the link after a confirmation: the former one stops working.
-  Future<void> confirmAndRenewLink() async {
+  /// Its last day is kept while it is to come.
+  Future<void> confirmAndRenewLink(Wishlist wishlist) async {
     final viewModel = _viewModel;
     final isConfirmed = await showConfirmDialog(
       context,
@@ -50,15 +80,18 @@ class WishlistShareAction {
     );
     if (!isConfirmed || !context.mounted) return;
 
+    final expiresOn = wishlist.isLinkExpired(getToday())
+        ? null
+        : wishlist.shareExpiresOn;
     await runWithMessage(
       context,
-      viewModel.createLink,
+      () => viewModel.createLink(wishlist.id, expiresOn: expiresOn),
       message: 'Nouveau lien prêt. L\'ancien ne fonctionne plus.',
     );
   }
 
   /// Stops sharing the wishlist after a confirmation.
-  Future<void> confirmAndStopSharing() async {
+  Future<void> confirmAndStopSharing(Wishlist wishlist) async {
     final viewModel = _viewModel;
     final isConfirmed = await showConfirmDialog(
       context,
@@ -72,8 +105,8 @@ class WishlistShareAction {
 
     await runWithMessage(
       context,
-      viewModel.stopSharing,
-      message: 'Votre liste n\'est plus partagée.',
+      () => viewModel.stopSharing(wishlist.id),
+      message: 'Cette liste n\'est plus partagée.',
     );
   }
 }

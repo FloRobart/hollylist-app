@@ -12,6 +12,7 @@ _WishUpsertDto _$WishUpsertDtoFromJson(Map<String, dynamic> json) =>
       description: json['wish_description'] as String?,
       price: (json['price'] as num).toDouble(),
       link: json['link'] as String?,
+      wishlistId: (json['wishlist_id'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$WishUpsertDtoToJson(_WishUpsertDto instance) =>
@@ -20,4 +21,5 @@ Map<String, dynamic> _$WishUpsertDtoToJson(_WishUpsertDto instance) =>
       'wish_description': instance.description,
       'price': instance.price,
       'link': instance.link,
+      'wishlist_id': ?instance.wishlistId,
     };

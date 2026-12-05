@@ -19,8 +19,8 @@ class WishRepositoryImpl implements WishRepository {
   }
 
   @override
-  Future<Wish> addWish(WishUpsert wish) async {
-    final wishDto = await remote.addWish(wish.toDto());
+  Future<Wish> addWish(int wishlistId, WishUpsert wish) async {
+    final wishDto = await remote.addWish(wish.toDto(wishlistId: wishlistId));
     return wishDto.toDomain();
   }
 
