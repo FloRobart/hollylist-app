@@ -55,11 +55,12 @@ L'utilisateur crée **une liste par occasion** : Noël 2026, sa crémaillère 20
 Dans chaque liste, il note ce qui lui ferait plaisir, puis crée un **lien secret** à envoyer à ses proches (`<APP_URL>/#/shared/<jeton>`). Chaque liste a son propre lien. Le jeton est après le `#` : le navigateur ne l'envoie jamais à nginx, il reste hors de ses journaux.
 
 - **L'année suivante, il suffit de changer d'année.** Une fois l'occasion passée, sa fiche propose « Passer à Noël 2027 » : les envies et le lien sont gardés, les **réservations des proches sont effacées** (les cadeaux ont été offerts). L'application prévient avant, car l'utilisateur ne sait pas ce qui était réservé.
-- **Le lien peut expirer**, si l'utilisateur le veut : il choisit son dernier jour à la création, ou plus tard (« Modifier »). L'application propose le lendemain de l'occasion. Un lien expiré ne s'ouvre plus, comme un lien supprimé ; « Prolonger le lien » le fait remarcher, sans avoir à le renvoyer.
+- **Le lien peut expirer**, si l'utilisateur le veut : il choisit son dernier jour une fois la liste partagée (« Modifier »). L'application propose le lendemain de l'occasion. Un lien expiré ne s'ouvre plus, comme un lien supprimé ; « Prolonger le lien » le fait remarcher, sans avoir à le renvoyer.
 
 - **Un proche n'a besoin ni de compte ni du code.** `route_guard.dart` laisse passer la page, et `AppLockGate` ne la cache pas : elle ne montre rien de privé.
 - **« Je l'offre »** réserve une envie, avec un prénom facultatif. Les autres proches voient qu'elle est prise. La clé de la réservation reste sur l'appareil du proche : lui seul peut l'annuler, depuis cet appareil.
 - **La surprise est gardée.** L'utilisateur ne voit jamais les réservations, même en ouvrant son propre lien (« Voir comme un proche ») : la page le reconnaît et les cache, sans changer l'ordre des envies.
+- **Un seul bouton « Partager »** : il crée le lien puis ouvre aussitôt le menu de partage du téléphone (celui d'Android dans l'application, celui du navigateur sur le web, via `system_share.dart`). L'utilisateur n'a pas à savoir qu'un lien existe. Ensuite, la carte montre le lien, « Partager le lien » et sa durée ; les actions plus rares sont dans son menu ⋮. Sans menu de partage, comme dans la plupart des navigateurs d'ordinateur, le lien est copié à la place.
 - **« Nouveau lien »** remplace le lien : l'ancien ne fonctionne plus. **« Arrêter le partage »** le supprime. Dans les deux cas, les envies et les réservations sont gardées.
 
 ## Le code

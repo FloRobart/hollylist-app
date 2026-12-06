@@ -60,12 +60,14 @@ class WishlistViewModel extends AsyncNotifier<List<Wishlist>> {
 
   /// Creates a new link to a wishlist. The former one, if any, stops working.
   /// [expiresOn] is its last day, null if it never expires.
-  Future<void> createLink(int wishlistId, {DateTime? expiresOn}) async {
+  /// Returns the token of the new link, null if the server gave none.
+  Future<String?> createLink(int wishlistId, {DateTime? expiresOn}) async {
     final share = await _shareUseCase.createShare(
       wishlistId,
       expiresOn: expiresOn,
     );
     _applyShare(share);
+    return share.token;
   }
 
   /// Changes the last day of the link of a wishlist, which stays the same.
