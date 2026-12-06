@@ -2,7 +2,6 @@ import 'package:hollylist_app/domain/models/wishlists/wishlist.dart';
 import 'package:hollylist_app/ui/core/ui/forms/date_field.dart';
 import 'package:hollylist_app/ui/core/ui/forms/submit_button.dart';
 import 'package:hollylist_app/ui/core/ui/utils/format_date.dart';
-import 'package:hollylist_app/ui/core/ui/utils/french_text.dart';
 import 'package:hollylist_app/ui/core/ui/widgets/form_sheet.dart';
 import 'package:hollylist_app/utils/calendar_days.dart';
 import 'package:flutter/material.dart';
@@ -10,19 +9,12 @@ import 'package:flutter/material.dart';
 /// What the user chooses for the link of a wishlist: its last day, null if it never expires.
 typedef ShareExpiry = ({DateTime? expiresOn});
 
-/// Form of the last day of the link of a wishlist, when it is created or later.
+/// Form of the last day of the link of a wishlist, once it is created.
 /// Gives back a [ShareExpiry]. The last day is optional: without it, the link never expires.
 class ShareExpiryForm extends StatefulWidget {
-  const ShareExpiryForm({
-    super.key,
-    required this.wishlist,
-    required this.isNewLink,
-  });
+  const ShareExpiryForm({super.key, required this.wishlist});
 
   final Wishlist wishlist;
-
-  /// Whether the link is created, rather than only its last day changed.
-  final bool isNewLink;
 
   @override
   State<ShareExpiryForm> createState() => _ShareExpiryFormState();
@@ -67,13 +59,8 @@ class _ShareExpiryFormState extends State<ShareExpiryForm> {
     final suggestedDay = _dayAfterOccasion;
 
     return FormSheetBody(
-      title: widget.isNewLink
-          ? 'Partager ${quote(widget.wishlist.title)}'
-          : 'Durée du lien',
-      submitButton: SubmitButton(
-        onPressed: _submit,
-        label: widget.isNewLink ? 'Créer le lien' : 'Enregistrer',
-      ),
+      title: 'Durée du lien',
+      submitButton: SubmitButton(onPressed: _submit, label: 'Enregistrer'),
       children: [
         const Text(
           'Le lien peut s\'arrêter tout seul après l\'occasion : vos proches '

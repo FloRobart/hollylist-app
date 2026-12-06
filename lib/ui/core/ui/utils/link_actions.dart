@@ -15,10 +15,24 @@ Future<void> openWebLink(BuildContext context, String link) async {
   showMessage(context, 'Impossible d\'ouvrir ce lien.');
 }
 
-/// Copies a link, then tells the user it is done.
+/// Copies a link, then tells the user how it went.
 Future<void> copyLink(BuildContext context, String link) async {
-  await Clipboard.setData(ClipboardData(text: link));
+  final isCopied = await copyToClipboard(link);
   if (!context.mounted) return;
 
-  showMessage(context, 'Lien copié.');
+  showMessage(
+    context,
+    isCopied ? 'Lien copié.' : 'Impossible de copier le lien.',
+  );
+}
+
+/// Copies a text, and tells whether it worked. Some browsers refuse it when the tap of the user
+/// is too old, for instance after waiting for the server.
+Future<bool> copyToClipboard(String text) async {
+  try {
+    await Clipboard.setData(ClipboardData(text: text));
+    return true;
+  } on PlatformException {
+    return false;
+  }
 }
