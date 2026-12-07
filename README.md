@@ -182,4 +182,4 @@ La CI ([Github-ci](https://github.com/FloRobart/github-ci), type « Flutter ») 
 
 L'application est déployée par `hollylist-wrapper`, avec l'API, la base et Traefik : voir son README. Le [docker-compose.yml](docker-compose.yml) de ce dépôt est celui de production : nginx durci (`dhi.io`, sans shell, utilisateur non-root, système de fichiers en lecture seule), aucun port publié, et le `.env` de la machine monté en lecture seule sur `/assets/.env`.
 
-L'image n'utilise aucun CDN (`--no-web-resources-cdn`) et embarque la police Roboto : la Content-Security-Policy de `nginx.conf` n'autorise que les scripts et les polices de l'application elle-même.
+L'image n'utilise aucun CDN (`--no-web-resources-cdn`) et embarque la police Roboto : la Content-Security-Policy de `nginx.conf` n'autorise que les scripts et les polices de l'application elle-même. Seule exception : `fonts.gstatic.com`, d'où Flutter télécharge les polices des emojis et des symboles absents de Roboto (sinon ils s'affichent en carrés vides).
