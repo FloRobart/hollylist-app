@@ -142,6 +142,85 @@ void main() {
       },
     );
 
+    test(
+      'Opens without asking anything when the user chose to have no code',
+      () async {
+        final container = createContainer(
+          FakeAppLockRepository(isWithoutCode: true),
+        );
+
+        expect(
+          await container.read(appLockManagerProvider.future),
+          AppLockStatus.withoutCode,
+        );
+      },
+    );
+
+    test(
+      'Saves the choice to have no code, then opens the application',
+      () async {
+        final repository = FakeAppLockRepository();
+        final container = createContainer(repository);
+        await container.read(appLockManagerProvider.future);
+
+        await container
+            .read(appLockManagerProvider.notifier)
+            .chooseWithoutCode();
+
+        expect(repository.isWithoutCode, isTrue);
+        expect(
+          container.read(appLockManagerProvider).value,
+          AppLockStatus.withoutCode,
+        );
+      },
+    );
+
+    test('Never locks the application without a code', () async {
+      final container = createContainer(
+        FakeAppLockRepository(isWithoutCode: true),
+      );
+      await container.read(appLockManagerProvider.future);
+
+      container.read(appLockManagerProvider.notifier).lock();
+
+      expect(
+        container.read(appLockManagerProvider).value,
+        AppLockStatus.withoutCode,
+      );
+    });
+
+    test('Removes the code only with the right one', () async {
+      final repository = FakeAppLockRepository(code: '4821');
+      final container = createContainer(repository);
+      await container.read(appLockManagerProvider.future);
+      final appLockManager = container.read(appLockManagerProvider.notifier);
+      await appLockManager.unlock('4821');
+
+      expect((await appLockManager.removeCode('0000')).isValid, isFalse);
+      expect(repository.code, '4821');
+
+      expect((await appLockManager.removeCode('4821')).isValid, isTrue);
+      expect(repository.code, isNull);
+      expect(
+        container.read(appLockManagerProvider).value,
+        AppLockStatus.withoutCode,
+      );
+    });
+
+    test('Sets a code after choosing to have none', () async {
+      final repository = FakeAppLockRepository(isWithoutCode: true);
+      final container = createContainer(repository);
+      await container.read(appLockManagerProvider.future);
+
+      await container.read(appLockManagerProvider.notifier).setCode('7390');
+
+      expect(repository.code, '7390');
+      expect(
+        container.read(appLockManagerProvider).value,
+        AppLockStatus.unlocked,
+      );
+    });
+
     test('Never deletes a forgotten code without a new login', () async {
       final repository = FakeAppLockRepository(code: '4821')
         ..isCodeForgotten = true;

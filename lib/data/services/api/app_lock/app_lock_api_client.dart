@@ -15,10 +15,10 @@ class AppLockApiClient {
 
   static String get _baseUrl => '${AppConfig.dataUrl}/app_lock';
 
-  /// Tells whether the user has chosen a code.
-  Future<bool> isCodeSet() async {
+  /// Reads the state of the lock: a code, no code, or no choice yet.
+  Future<Map<String, dynamic>> readAppLock() async {
     final response = await apiClient.request(HttpMethod.get, _baseUrl);
-    return readJsonObject(response.data)['is_code_set'] as bool;
+    return readJsonObject(response.data);
   }
 
   /// Checks a code typed by the user. Returns the result of the check.
@@ -36,6 +36,11 @@ class AppLockApiClient {
     await apiClient.request(HttpMethod.post, _baseUrl, body: {'code': code});
   }
 
+  /// Chooses to open the application without a code, for a user who has none.
+  Future<void> chooseWithoutCode() async {
+    await apiClient.request(HttpMethod.post, '$_baseUrl/without_code');
+  }
+
   /// Changes the code. Returns the result of the check of the current code.
   Future<Map<String, dynamic>> changeCode(
     String currentCode,
@@ -45,6 +50,16 @@ class AppLockApiClient {
       HttpMethod.put,
       _baseUrl,
       body: {'current_code': currentCode, 'new_code': newCode},
+    );
+    return readJsonObject(response.data);
+  }
+
+  /// Removes the code. Returns the result of the check of the current code.
+  Future<Map<String, dynamic>> removeCode(String currentCode) async {
+    final response = await apiClient.request(
+      HttpMethod.put,
+      '$_baseUrl/without_code',
+      body: {'code': currentCode},
     );
     return readJsonObject(response.data);
   }

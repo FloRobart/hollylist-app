@@ -67,6 +67,8 @@ Dans chaque liste, il note ce qui lui ferait plaisir, puis crée un **lien secre
 
 Un code à **4 chiffres**, choisi à la première utilisation, cache l'application : les proches ne voient pas leurs cadeaux. Il n'y a pas de déverrouillage par empreinte digitale.
 
+- Il est **facultatif** : « Ne pas mettre de code » ouvre l'application sans code, sur tous les appareils. Le profil permet ensuite d'en choisir un, ou de supprimer le code existant (après l'avoir tapé).
+
 - Il est **le même sur tous les appareils** : le serveur garde son empreinte, l'appareil ne garde rien.
 - Il est demandé à chaque ouverture, et après **1 minute** passée hors de l'application. Les pages sont cachées, pas fermées : un formulaire en cours est toujours là ensuite.
 - Après 5 codes faux, il faut attendre 5 minutes.
@@ -182,4 +184,4 @@ La CI ([Github-ci](https://github.com/FloRobart/github-ci), type « Flutter ») 
 
 L'application est déployée par `hollylist-wrapper`, avec l'API, la base et Traefik : voir son README. Le [docker-compose.yml](docker-compose.yml) de ce dépôt est celui de production : nginx durci (`dhi.io`, sans shell, utilisateur non-root, système de fichiers en lecture seule), aucun port publié, et le `.env` de la machine monté en lecture seule sur `/assets/.env`.
 
-L'image n'utilise aucun CDN (`--no-web-resources-cdn`) et embarque la police Roboto : la Content-Security-Policy de `nginx.conf` n'autorise que les scripts et les polices de l'application elle-même.
+L'image n'utilise aucun CDN (`--no-web-resources-cdn`) et embarque la police Roboto : la Content-Security-Policy de `nginx.conf` n'autorise que les scripts et les polices de l'application elle-même. Seule exception : `fonts.gstatic.com`, d'où Flutter télécharge les polices des emojis et des symboles absents de Roboto (sinon ils s'affichent en carrés vides).

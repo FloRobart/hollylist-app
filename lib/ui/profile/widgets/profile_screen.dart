@@ -1,5 +1,6 @@
 import 'package:hollylist_app/config/app_config.dart';
 import 'package:hollylist_app/domain/models/users/user.dart';
+import 'package:hollylist_app/ui/app_lock/view_models/app_lock_viewmodel.dart';
 import 'package:hollylist_app/ui/core/ui/widgets/base_app.dart';
 import 'package:hollylist_app/ui/profile/view_models/profile_action.dart';
 import 'package:hollylist_app/ui/profile/view_models/profile_screen_viewmodel.dart';
@@ -70,8 +71,11 @@ class ProfileScreen extends ConsumerWidget {
 
               /// Code de l'application
               AppLockSection(
+                hasCode: ref.watch(hasAppLockCodeProvider),
                 onChangeCode: profileAction.changeAppLockCode,
                 onLockNow: profileAction.lockApp,
+                onRemoveCode: profileAction.removeAppLockCode,
+                onChooseCode: profileAction.chooseAppLockCode,
               ),
 
               const SizedBox(height: 12),

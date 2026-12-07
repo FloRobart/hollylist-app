@@ -28,6 +28,9 @@ class AppLockUseCase {
   /// Chooses the code of a user who has none, then opens the application.
   Future<void> setCode(String code) => appLockManager.setCode(code);
 
+  /// Opens the application without a code, on every device. Only for a user who has no code.
+  Future<void> chooseWithoutCode() => appLockManager.chooseWithoutCode();
+
   /// Opens the application if the code is the right one.
   Future<AppLockVerification> unlock(String code) =>
       appLockManager.unlock(code);
@@ -35,6 +38,10 @@ class AppLockUseCase {
   /// Changes the code, if the current one is right.
   Future<AppLockVerification> changeCode(String currentCode, String newCode) =>
       appLockManager.changeCode(currentCode, newCode);
+
+  /// Removes the code, if the current one is right.
+  Future<AppLockVerification> removeCode(String currentCode) =>
+      appLockManager.removeCode(currentCode);
 
   /// Locks the application.
   void lock() => appLockManager.lock();
