@@ -1,3 +1,5 @@
+import 'package:hollylist_app/data/models/app_lock/app_lock_dto.dart';
+import 'package:hollylist_app/data/models/app_lock/app_lock_dto_mapper.dart';
 import 'package:hollylist_app/data/models/app_lock/app_lock_verification_dto.dart';
 import 'package:hollylist_app/data/models/app_lock/app_lock_verification_dto_mapper.dart';
 import 'package:hollylist_app/data/models/events/event_dto.dart';
@@ -8,6 +10,7 @@ import 'package:hollylist_app/data/models/peoples/people_dto.dart';
 import 'package:hollylist_app/data/models/peoples/people_dto_mapper.dart';
 import 'package:hollylist_app/data/models/reminders/reminder_dto.dart';
 import 'package:hollylist_app/data/models/reminders/reminder_dto_mapper.dart';
+import 'package:hollylist_app/domain/models/app_lock/app_lock_choice.dart';
 import 'package:hollylist_app/domain/models/app_lock/app_lock_verification.dart';
 import 'package:hollylist_app/domain/models/events/event_type.dart';
 import 'package:hollylist_app/domain/models/events/upsert/event_upsert.dart';
@@ -205,6 +208,41 @@ void main() {
       });
 
       expect(verificationDto.toDomain, throwsArgumentError);
+    });
+  });
+
+  group('App lock mapper', () {
+    test('Reads the choice of the user: a code, no code, or nothing yet', () {
+      AppLockChoice readChoice(Map<String, dynamic> json) =>
+          AppLockDto.fromJson(json).toDomain();
+
+      expect(
+        readChoice({'is_code_set': true, 'is_without_code': false}),
+        AppLockChoice.withCode,
+      );
+      expect(
+        readChoice({'is_code_set': false, 'is_without_code': true}),
+        AppLockChoice.withoutCode,
+      );
+      expect(
+        readChoice({'is_code_set': false, 'is_without_code': false}),
+        AppLockChoice.notChosen,
+      );
+    });
+
+    test('Asks for a choice when an older API does not tell about it', () {
+      expect(
+        AppLockDto.fromJson({'is_code_set': false}).toDomain(),
+        AppLockChoice.notChosen,
+      );
+    });
+
+    test('Never opens without a code when a code is set', () {
+      expect(
+        AppLockDto.fromJson({'is_code_set': true, 'is_without_code': true})
+            .toDomain(),
+        AppLockChoice.withCode,
+      );
     });
   });
 }

@@ -67,6 +67,8 @@ Dans chaque liste, il note ce qui lui ferait plaisir, puis crée un **lien secre
 
 Un code à **4 chiffres**, choisi à la première utilisation, cache l'application : les proches ne voient pas leurs cadeaux. Il n'y a pas de déverrouillage par empreinte digitale.
 
+- Il est **facultatif** : « Ne pas mettre de code » ouvre l'application sans code, sur tous les appareils. Le profil permet ensuite d'en choisir un, ou de supprimer le code existant (après l'avoir tapé).
+
 - Il est **le même sur tous les appareils** : le serveur garde son empreinte, l'appareil ne garde rien.
 - Il est demandé à chaque ouverture, et après **1 minute** passée hors de l'application. Les pages sont cachées, pas fermées : un formulaire en cours est toujours là ensuite.
 - Après 5 codes faux, il faut attendre 5 minutes.
