@@ -7,7 +7,7 @@ import 'package:hollylist_app/ui/core/ui/widgets/loading_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Screen of the code: chosen the first time, then typed each time the application opens.
+/// Screen of the code: chosen (or declined) the first time, then typed each time the application opens.
 class AppLockScreen extends ConsumerWidget {
   const AppLockScreen({super.key});
 
@@ -29,8 +29,10 @@ class AppLockScreen extends ConsumerWidget {
     return switch (appLockAsync.value) {
       null => const LoadingScreen(),
       AppLockStatus.needsSetup => const AppLockSetupView(),
+      /* Never shown while the application is open: kept for a status changing meanwhile */
       AppLockStatus.locked ||
-      AppLockStatus.unlocked => const AppLockUnlockView(),
+      AppLockStatus.unlocked ||
+      AppLockStatus.withoutCode => const AppLockUnlockView(),
     };
   }
 }

@@ -4,6 +4,8 @@ import 'package:hollylist_app/ui/core/ui/utils/show_message.dart';
 import 'package:hollylist_app/ui/core/ui/widgets/confirm_dialog.dart';
 import 'package:hollylist_app/ui/profile/view_models/profile_screen_viewmodel.dart';
 import 'package:hollylist_app/ui/profile/widgets/change_code_sheet.dart';
+import 'package:hollylist_app/ui/profile/widgets/choose_code_sheet.dart';
+import 'package:hollylist_app/ui/profile/widgets/remove_code_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -40,6 +42,22 @@ class ProfileAction {
     if (!isChanged || !context.mounted) return;
 
     showMessage(context, 'Code modifié, sur tous vos appareils.');
+  }
+
+  /// Asks for the current code, then removes it: the application opens without a code.
+  Future<void> removeAppLockCode() async {
+    final isRemoved = await showRemoveCodeSheet(context);
+    if (!isRemoved || !context.mounted) return;
+
+    showMessage(context, 'Code supprimé, sur tous vos appareils.');
+  }
+
+  /// Asks twice for a new code, for a user who chose to have none.
+  Future<void> chooseAppLockCode() async {
+    final isChosen = await showChooseCodeSheet(context);
+    if (!isChosen || !context.mounted) return;
+
+    showMessage(context, 'Code choisi, sur tous vos appareils.');
   }
 
   /// Locks the application: the screen of the code covers it.

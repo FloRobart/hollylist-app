@@ -1,3 +1,4 @@
+import 'package:hollylist_app/data/services/app_lock/app_lock_manager.dart';
 import 'package:hollylist_app/domain/models/app_lock/app_lock_verification.dart';
 import 'package:hollylist_app/domain/use_cases/app_lock/app_lock_usecase.dart';
 import 'package:hollylist_app/ui/core/ui/utils/error_message.dart';
@@ -7,6 +8,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Provides an [AppLockViewModel].
 final appLockViewModelProvider = Provider<AppLockViewModel>((ref) {
   return AppLockViewModel(appLockUseCase: ref.read(appLockUseCaseProvider));
+});
+
+/// Whether the user has a code, asked at each opening. False when it chose to have none.
+final hasAppLockCodeProvider = Provider<bool>((ref) {
+  final appLockStatus = ref.watch(appLockManagerProvider).value;
+  return appLockStatus != AppLockStatus.withoutCode;
 });
 
 /// ViewModel of the screens of the code. Each action returns the message to show, or null when it
@@ -26,6 +33,16 @@ class AppLockViewModel {
     }
   }
 
+  /// Opens the application without a code, on every device.
+  Future<String?> chooseWithoutCode() async {
+    try {
+      await appLockUseCase.chooseWithoutCode();
+      return null;
+    } catch (error) {
+      return describeError(error);
+    }
+  }
+
   /// Opens the application if the code is the right one.
   Future<String?> unlock(String code) {
     return _describeFailure(() => appLockUseCase.unlock(code));
@@ -36,6 +53,11 @@ class AppLockViewModel {
     return _describeFailure(
       () => appLockUseCase.changeCode(currentCode, newCode),
     );
+  }
+
+  /// Removes the code, if the current one is right.
+  Future<String?> removeCode(String currentCode) {
+    return _describeFailure(() => appLockUseCase.removeCode(currentCode));
   }
 
   /// Forgotten code: logs the user out, who chooses a new code after its next login.

@@ -162,6 +162,34 @@ void main() {
       expect(find.text('Vélo pour Marie'), findsOneWidget);
     });
 
+    testWidgets('Opens without a code when the user does not want one', (
+      tester,
+    ) async {
+      final repository = FakeAppLockRepository();
+      await pumpGate(tester, repository: repository);
+
+      await tester.tap(find.text('Ne pas mettre de code'));
+      await tester.pumpAndSettle();
+
+      expect(repository.isWithoutCode, isTrue);
+      expect(find.text('Vélo pour Marie'), findsOneWidget);
+    });
+
+    testWidgets(
+      'Never covers the pages without a code, even after an absence',
+      (tester) async {
+        await pumpGate(
+          tester,
+          repository: FakeAppLockRepository(isWithoutCode: true),
+        );
+        expect(find.text('Vélo pour Marie'), findsOneWidget);
+
+        await leaveAndComeBack(tester, const Duration(hours: 1));
+
+        expect(find.text('Vélo pour Marie'), findsOneWidget);
+      },
+    );
+
     testWidgets(
       'Stays closed when the server cannot be reached, then tries again',
       (tester) async {

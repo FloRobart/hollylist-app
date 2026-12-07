@@ -93,7 +93,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     if (authStatus == AuthStatus.unauthenticated) return null;
 
     final appLockStatus = ref.read(appLockManagerProvider).value;
-    return appLockStatus == AppLockStatus.unlocked
+    return appLockStatus != null && appLockStatus.isOpen
         ? null
         : const AppLockScreen();
   }
